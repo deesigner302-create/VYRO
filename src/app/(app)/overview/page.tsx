@@ -19,6 +19,7 @@ import {
   Megaphone,
   RefreshCw,
   Clock,
+  FileText,
 } from "lucide-react";
 import { requireSession } from "@/lib/auth";
 import { getAccounts, getActivity, getAnalytics, getCampaigns, getPosts } from "@/lib/data";

@@ -76,6 +76,9 @@ export async function POST(request: NextRequest) {
         }
         workspaceId = intent.workspaceId;
       }
+      // Workspace must resolve from an existing subscription or a verified checkout intent.
+      // Reject malformed events rather than inserting an undefined foreign key.
+      if (!workspaceId) throw new Error("Missing workspace for subscription");
       const period = data.current_billing_period?.ends_at ? new Date(data.current_billing_period.ends_at) : null;
       const periodEnd = period && !Number.isNaN(period.getTime()) ? period : null;
       await tx.insert(billingSubscriptions).values({

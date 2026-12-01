@@ -4,7 +4,7 @@ services:
     name: vyro-public-plus-accounts
     runtime: node
     plan: free
-    buildCommand: npm install && npm run db:push && npm run build
+    buildCommand: npm install && npm run build
     startCommand: npm run start -- -H 0.0.0.0 -p $PORT
     healthCheckPath: /api/health
     envVars:

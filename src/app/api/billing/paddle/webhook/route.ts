@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { and, eq, lt } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { billingCheckoutIntents, billingSubscriptions, billingWebhookEvents, workspaces } from "@/db/schema";
 import { paddleSettings, validPaddleSignature } from "@/lib/paddle";
@@ -50,15 +50,24 @@ export async function POST(request: NextRequest) {
       }).onConflictDoNothing().returning({eventId: billingWebhookEvents.eventId});
       if (!inserted.length || !eventTypes.has(event.event_type!)) return;
       const data = event.data!;
-      if (!data.id || !data.customer_id || !data.status) throw new Error("Missing subscription fields");
+      // Copy optional webhook fields into immutable locals, then narrow them once.
+      // Drizzle insert/update must receive definite strings (never undefined).
+      const subscriptionId = data.id;
+      const customerId = data.customer_id;
+      const subscriptionStatus = data.status;
+      if (typeof subscriptionId !== "string" || !subscriptionId ||
+          typeof customerId !== "string" || !customerId ||
+          typeof subscriptionStatus !== "string" || !subscriptionStatus) {
+        throw new Error("Missing subscription fields");
+      }
       const prev = await tx.select().from(billingSubscriptions).where(
-        eq(billingSubscriptions.paddleSubscriptionId,data.id),
+        eq(billingSubscriptions.paddleSubscriptionId,subscriptionId),
       ).limit(1);
       if (prev[0] && prev[0].eventOccurredAt.getTime() >= occurredAt.getTime()) return;
       // Price ID comes from Paddle-signed subscription data, not a browser request.
       const priceId = data.items?.[0]?.price?.id ?? data.items?.[0]?.price_id;
       const plan = priceId === cfg.priceIds.Pro ? "Pro" : priceId === cfg.priceIds.Agency ? "Agency" : null;
-      if (!plan) throw new Error("Subscription price not recognized — manual review required");
+      if (!priceId || !plan) throw new Error("Subscription price not recognized — manual review required");
       let workspaceId = prev[0]?.workspaceId;
       if (!workspaceId) {
         const intentId = data.custom_data?.vyro_intent_id;
@@ -82,13 +91,13 @@ export async function POST(request: NextRequest) {
       const period = data.current_billing_period?.ends_at ? new Date(data.current_billing_period.ends_at) : null;
       const periodEnd = period && !Number.isNaN(period.getTime()) ? period : null;
       await tx.insert(billingSubscriptions).values({
-        workspaceId, paddleSubscriptionId:data.id, paddleCustomerId:data.customer_id,
-        plan,priceId,status:data.status,periodEnd,eventOccurredAt:occurredAt,
+        workspaceId, paddleSubscriptionId:subscriptionId, paddleCustomerId:customerId,
+        plan,priceId,status:subscriptionStatus,periodEnd,eventOccurredAt:occurredAt,
       }).onConflictDoUpdate({target:billingSubscriptions.paddleSubscriptionId,set:{
-        paddleCustomerId:data.customer_id,plan,priceId,status:data.status,periodEnd,eventOccurredAt:occurredAt,updatedAt:new Date(),
+        paddleCustomerId:customerId,plan,priceId,status:subscriptionStatus,periodEnd,eventOccurredAt:occurredAt,updatedAt:new Date(),
       }});
       // Only signed events can grant entitlements. Past due/paused/canceled lose access.
-      const paid = ["active","trialing"].includes(data.status);
+      const paid = ["active","trialing"].includes(subscriptionStatus);
       await tx.update(workspaces).set({
         plan: paid ? plan : "Free Beta",
         renewalDate: paid && periodEnd ? periodEnd.toISOString().slice(0,10) : null,

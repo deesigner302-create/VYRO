@@ -1,0 +1,458 @@
+import Link from "next/link";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  Eye,
+  Info,
+  MousePointerClick,
+  Plus,
+  Send,
+  Sparkles,
+  TriangleAlert,
+  Users,
+  Activity as ActivityIcon,
+  MessageSquare,
+  Link2,
+  Megaphone,
+  RefreshCw,
+  Clock,
+} from "lucide-react";
+import { requireSession } from "@/lib/auth";
+import { getAccounts, getActivity, getAnalytics, getCampaigns, getPosts } from "@/lib/data";
+import { resolveRange, formatCompact, formatNumber, changePercent, cn, relativeTime, formatDateTime, toISODate } from "@/lib/utils";
+import { postMediaSrc } from "@/lib/media";
+import { Avatar, Badge, Card, CardHeader, DemoBadge, EmptyState, PageHeader, PlatformIcon, StatusBadge } from "@/components/ui";
+import { PerformanceChart, Sparkline } from "@/components/charts";
+
+export const dynamic = "force-dynamic";
+
+const ACTIVITY_ICONS = {
+  publish: CheckCircle2,
+  campaign: Megaphone,
+  schedule: CalendarDays,
+  comment: MessageSquare,
+  account: Link2,
+  team: Users,
+} as const;
+
+export default async function OverviewPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string; from?: string; to?: string }>;
+}) {
+  const params = await searchParams;
+  const session = await requireSession();
+  const range = resolveRange(params.range, params.from, params.to);
+  const [accounts, analytics, allPosts, activity, campaigns] = await Promise.all([
+    getAccounts(session.workspace.id),
+    getAnalytics(session.workspace.id, range),
+    getPosts(session.workspace.id),
+    getActivity(session.workspace.id, 6),
+    getCampaigns(session.workspace.id),
+  ]);
+
+  const { totals, prevTotals, series } = analytics;
+  const now = new Date();
+  const upcoming = allPosts
+    .filter((post) => ["scheduled", "approved", "in_review"].includes(post.status) && post.scheduledAt && post.scheduledAt >= new Date(now.toDateString()))
+    .sort((a, b) => (a.scheduledAt?.getTime() ?? 0) - (b.scheduledAt?.getTime() ?? 0))
+    .slice(0, 4);
+  const awaitingReview = allPosts.filter((post) => post.status === "in_review");
+  const activeCampaigns = campaigns.filter((campaign) => campaign.status === "active");
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const firstName = session.user.name.split(" ")[0];
+
+  const publishedByDay = new Map<string, number>();
+  for (const row of analytics.rows) {
+    publishedByDay.set(row.day, (publishedByDay.get(row.day) ?? 0) + row.postsPublished);
+  }
+  const publishedSeries = series.map((point) => ({ label: point.label, value: publishedByDay.get(point.date) ?? 0 }));
+
+  const reachSeries = series.map((point) => ({ label: point.label, value: point.reach }));
+  const engagementSeries = series.map((point) => ({ label: point.label, value: point.engagement }));
+  const followerSeries = series.map((point) => ({ label: point.label, value: point.followers }));
+  const publishedDelta = totals.postsPublished - prevTotals.postsPublished;
+
+  const kpis = [
+    {
+      label: "Total reach",
+      value: formatCompact(totals.reach),
+      exact: formatNumber(totals.reach),
+      icon: Eye,
+      delta: changePercent(totals.reach, prevTotals.reach),
+      deltaLabel: "vs previous period",
+      series: reachSeries,
+      color: "#635BDB",
+    },
+    {
+      label: "Engagement rate",
+      value: `${totals.engagementRate.toFixed(2)}%`,
+      exact: `${formatNumber(totals.engagement)} interactions`,
+      icon: MousePointerClick,
+      delta: totals.engagementRate - prevTotals.engagementRate,
+      deltaLabel: "pts vs previous",
+      series: engagementSeries,
+      color: "#0E9F8F",
+    },
+    {
+      label: "Total followers",
+      value: formatNumber(totals.followers || accounts.reduce((sum, account) => sum + account.followers, 0)),
+      exact: `+${formatNumber(totals.newFollowers)} new in range`,
+      icon: Users,
+      delta: changePercent(totals.followers, prevTotals.followers),
+      deltaLabel: "vs previous period",
+      series: followerSeries,
+      color: "#8A7CF5",
+    },
+    {
+      label: "Published posts",
+      value: formatNumber(totals.postsPublished),
+      exact: `${publishedDelta >= 0 ? "+" : ""}${formatNumber(publishedDelta)} in ${range.days === 7 ? "7 days" : `${range.days} days`}`,
+      icon: Send,
+      delta: changePercent(totals.postsPublished, prevTotals.postsPublished),
+      deltaLabel: "vs previous period",
+      series: publishedSeries,
+      color: "#F59E0B",
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <Badge tone="violet">
+              <Sparkles className="h-3 w-3" /> {session.workspace.name}
+            </Badge>
+            <DemoBadge label="Sample workspace" />
+          </div>
+          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-[#20212b] sm:text-[28px]">
+            {greeting}, {firstName}!
+          </h1>
+          <p className="mt-1 text-[13.5px] text-[#858797]">
+            Here&apos;s how your social presence is performing.{" "}
+            <span className="text-[#5f6172]">
+              {range.label} · {toISODate(range.from)} → {toISODate(range.to)}
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/analytics" className="btn-secondary btn-sm">
+            <ActivityIcon className="h-3.5 w-3.5" /> View analytics
+          </Link>
+          <Link href="/reports" className="btn-secondary btn-sm">
+            <ArrowUpRight className="h-3.5 w-3.5" /> Generate report
+          </Link>
+          <Link href="/studio" className="btn-primary">
+            <Plus className="h-4 w-4" /> Create Content
+          </Link>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#e0daff] bg-[#f7f5ff] px-3.5 py-2.5 text-[12px] text-[#544bbd]">
+        <Info className="h-3.5 w-3.5 shrink-0" />
+        <span>
+          Demo workspace: all metrics, accounts, conversations and publishing actions are sample data. No live social
+          platform is connected.
+        </span>
+        <Link href="/integrations" className="ml-auto shrink-0 font-semibold underline-offset-2 hover:underline">
+          Manage integrations
+        </Link>
+      </div>
+
+      {awaitingReview.length > 0 && (session.role === "owner" || session.role === "admin") && (
+        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px] text-amber-800">
+          <TriangleAlert className="h-3.5 w-3.5" />
+          <span>
+            {awaitingReview.length} post{awaitingReview.length > 1 ? "s" : ""} waiting for your approval — including “
+            {awaitingReview[0].title}”.
+          </span>
+          <Link href="/queue?status=in_review" className="ml-auto font-semibold underline-offset-2 hover:underline">
+            Review now
+          </Link>
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((kpi) => {
+          const positive = kpi.delta >= 0;
+          return (
+            <Card key={kpi.label} className="card-hover overflow-hidden p-4 sm:p-5">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-[12px] font-medium text-[#858797]">{kpi.label}</p>
+                  <p className="mt-1.5 text-[25px] font-semibold tracking-[-0.03em] text-[#20212b]">{kpi.value}</p>
+                </div>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#e9e9f0] bg-[#fafafc] text-[#858797]">
+                  <kpi.icon className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-2 flex items-center gap-1.5">
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-semibold",
+                    positive ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700",
+                  )}
+                >
+                  {positive ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                  {Math.abs(kpi.delta).toFixed(kpi.label === "Engagement rate" ? 2 : 1)}
+                  {kpi.label === "Engagement rate" ? " pts" : "%"}
+                </span>
+                <span className="text-[10.5px] text-[#a2a4b3]">{kpi.deltaLabel}</span>
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#a2a4b3]">{kpi.exact}</p>
+              <div className="mt-2.5">
+                <Sparkline data={kpi.series} dataKey="value" color={kpi.color} height={40} />
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+
+      <Card className="p-4 sm:p-5">
+        <div className="mb-1 flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="text-[14.5px] font-semibold">Performance analytics</h2>
+            <p className="mt-0.5 text-[12px] text-[#858797]">
+              Daily reach, engagement and follower growth across all demo accounts · {range.label}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <DemoBadge label="Sample data" />
+            <Link href={`/analytics?range=${range.key}`} className="btn-ghost btn-sm">
+              Deep dive <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+        <PerformanceChart
+          data={series.map((point) => ({
+            label: point.label,
+            reach: point.reach,
+            engagement: point.engagement,
+            followers: point.followers,
+          }))}
+          metrics={[
+            { key: "reach", label: "Reach", color: "#635BDB" },
+            { key: "engagement", label: "Engagement", color: "#0E9F8F" },
+            { key: "followers", label: "Followers", color: "#A99BFF" },
+          ]}
+          height={300}
+        />
+      </Card>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader
+            title={
+              <span className="flex items-center gap-2">
+                Connected social accounts <DemoBadge label="Demo connections" />
+              </span>
+            }
+            subtitle="Sample account cards — reconnect in demo mode, or review integration requirements."
+            action={
+              <Link href="/accounts" className="btn-secondary btn-sm">
+                Manage
+              </Link>
+            }
+          />
+          <div className="grid gap-2 p-4 sm:grid-cols-2 sm:p-5">
+            {accounts.map((account) => (
+              <div key={account.id} className="rounded-xl border border-[#e9e9f0] p-3 transition hover:border-[#d9d6ea]">
+                <div className="flex items-start gap-2.5">
+                  <PlatformIcon platform={account.platform} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate text-[12.5px] font-semibold text-[#20212b]">{account.displayName}</p>
+                      <span
+                        className={cn(
+                          "h-1.5 w-1.5 shrink-0 rounded-full",
+                          account.status === "demo" ? "bg-[#a99bff]" : account.status === "connected" ? "bg-emerald-500" : "bg-rose-500",
+                        )}
+                        title={account.status}
+                      />
+                    </div>
+                    <p className="truncate text-[11px] text-[#858797]">{account.handle}</p>
+                  </div>
+                </div>
+                <div className="mt-2.5 flex items-center gap-3 text-[11px]">
+                  <span className="text-[#858797]">
+                    <strong className="font-semibold text-[#20212b]">{formatCompact(account.followers)}</strong> followers
+                  </span>
+                  <span className="text-[#858797]">
+                    <strong className="font-semibold text-[#20212b]">{Number(account.engagementRate).toFixed(1)}%</strong> eng.
+                  </span>
+                </div>
+                <div className="mt-2 flex items-center justify-between">
+                  <span
+                    className={cn(
+                      "badge",
+                      account.status === "demo"
+                        ? "border-[#e0daff] bg-[#f4f2ff] text-[#6a5fe0]"
+                        : account.status === "connected"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-rose-200 bg-rose-50 text-rose-700",
+                    )}
+                  >
+                    {account.status === "demo" ? "Demo connection" : account.status === "connected" ? "Connected" : "Needs attention"}
+                  </span>
+                  <Link href="/accounts" className="text-[11px] font-medium text-[#635bdb] hover:underline">
+                    Manage
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="Upcoming posts"
+            subtitle={`${upcoming.length} of ${allPosts.filter((post) => post.status === "scheduled").length} scheduled`}
+            action={
+              <Link href="/planner" className="btn-ghost btn-sm">
+                Calendar <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+          <div className="divide-y divide-[#f4f4f8] px-2 py-2">
+            {upcoming.length === 0 && (
+              <EmptyState
+                icon={CalendarDays}
+                title="Nothing scheduled yet"
+                description="Create your next post and drop it into the content planner."
+                action={
+                  <Link href="/studio" className="btn-primary btn-sm">
+                    <Plus className="h-3.5 w-3.5" /> Create content
+                  </Link>
+                }
+              />
+            )}
+            {upcoming.map((post) => {
+              const src = postMediaSrc(post);
+              return (
+                <Link
+                  key={post.id}
+                  href={`/studio?post=${post.id}`}
+                  className="flex items-start gap-3 rounded-xl px-2 py-2.5 transition hover:bg-[#fafafc]"
+                >
+                  <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-[#e9e9f0] bg-[#f4f3f9]">
+                    {src ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={post.mediaThumb ?? src} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-[#a2a4b3]">
+                        <CalendarDays className="h-4 w-4" />
+                      </span>
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-medium text-[#20212b]">{post.title}</span>
+                    <span className="mt-1 flex items-center gap-1.5">
+                      {post.platforms.slice(0, 3).map((platform) => (
+                        <PlatformIcon key={platform} platform={platform} size="xs" />
+                      ))}
+                      <span className="text-[10.5px] text-[#858797]">{formatDateTime(post.scheduledAt)}</span>
+                    </span>
+                    <span className="mt-1 block">
+                      <StatusBadge status={post.status} />
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+          <div className="border-t border-[#f4f4f8] p-3">
+            <Link href="/queue" className="btn-secondary btn-sm w-full">
+              Open publishing queue <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </Card>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader title="Recent activity" subtitle="Publishing, campaign and inbox events across the workspace." />
+          <ul className="divide-y divide-[#f4f4f8] px-2 py-2">
+            {activity.map((item) => {
+              const Icon = ACTIVITY_ICONS[item.type] ?? ActivityIcon;
+              return (
+                <li key={item.id} className="flex items-start gap-3 px-2 py-2.5">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#e9e9f0] bg-[#fafafc] text-[#6a5fe0]">
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[12.5px] font-medium text-[#20212b]">{item.title}</p>
+                    <p className="truncate text-[11.5px] text-[#858797]">{item.description}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-[10.5px] text-[#a2a4b3]">{relativeTime(item.createdAt)}</p>
+                    <p className="text-[10.5px] text-[#a2a4b3]">{item.actorName}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+
+        <div className="space-y-4">
+          <Card className="p-4 sm:p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[14px] font-semibold">Active campaigns</h2>
+              <Link href="/campaigns" className="text-[11.5px] font-medium text-[#635bdb] hover:underline">
+                View all
+              </Link>
+            </div>
+            <div className="mt-3 space-y-2.5">
+              {activeCampaigns.length === 0 && <p className="text-[12px] text-[#858797]">No active campaigns.</p>}
+              {activeCampaigns.map((campaign) => {
+                const budget = Number(campaign.budget) || 1;
+                const spend = Number(campaign.spend);
+                return (
+                  <Link key={campaign.id} href={`/campaigns?campaign=${campaign.id}`} className="block rounded-xl border border-[#e9e9f0] p-2.5 transition hover:border-[#d9d6ea]">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full" style={{ background: campaign.color }} />
+                      <p className="min-w-0 flex-1 truncate text-[12px] font-medium text-[#20212b]">{campaign.title}</p>
+                      <span className="text-[10.5px] text-[#858797]">{Math.round((spend / budget) * 100)}%</span>
+                    </div>
+                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#f0f0f6]">
+                      <div className="h-full rounded-full" style={{ width: `${Math.min(100, (spend / budget) * 100)}%`, background: campaign.color }} />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </Card>
+
+          <Card className="p-4 sm:p-5">
+            <h2 className="text-[14px] font-semibold">Workspace team</h2>
+            <p className="mt-0.5 text-[11.5px] text-[#858797]">Roles are enforced on every server action.</p>
+            <div className="mt-3 flex items-center gap-2">
+              <div className="flex -space-x-2">
+                {[
+                  { name: session.user.name, color: session.user.avatarColor },
+                  { name: "Maya Chen", color: "#0E9F8F" },
+                  { name: "Jordan Reyes", color: "#F59E0B" },
+                  { name: "Priya Nair", color: "#EC4899" },
+                ].map((member) => (
+                  <span key={member.name} className="rounded-full border-2 border-white">
+                    <Avatar name={member.name} color={member.color} />
+                  </span>
+                ))}
+              </div>
+              <span className="ml-auto flex items-center gap-1 text-[11px] text-[#858797]">
+                <Clock className="h-3 w-3" /> <RefreshCw className="h-3 w-3" /> Synced 9m ago
+              </span>
+            </div>
+            <Link href="/settings?tab=team" className="btn-secondary btn-sm mt-3 w-full">
+              Manage team & approvals
+            </Link>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

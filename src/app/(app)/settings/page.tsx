@@ -1,7 +1,7 @@
 import { requireSession } from "@/lib/auth";
 import { getAccounts, getTasks, getTeam } from "@/lib/data";
 import { SettingsWorkspace } from "./settings-workspace";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { billingSubscriptions } from "@/db/schema";
 import { paddleSettings } from "@/lib/paddle";
@@ -17,17 +17,32 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     getAccounts(session.workspace.id),
   ]);
 
-  const [billing] = await db.select().from(billingSubscriptions).where(eq(billingSubscriptions.workspaceId,session.workspace.id)).orderBy(desc(billingSubscriptions.updatedAt)).limit(1);
+  // Billing was introduced after the original VYRO database. Render no longer runs
+  // interactive db:push during build, so this table may not yet exist in Neon.
+  // Keep Profile, Team, Appearance, etc. available until an audited migration runs.
+  let billing: typeof billingSubscriptions.$inferSelect | undefined;
+  let billingSchemaReady = false;
+  const tableCheck = await db.execute(sql`SELECT to_regclass('public.billing_subscriptions')::text AS table_name`);
+  billingSchemaReady = Boolean(tableCheck.rows[0]?.table_name);
+  if (billingSchemaReady) {
+    [billing] = await db
+      .select()
+      .from(billingSubscriptions)
+      .where(eq(billingSubscriptions.workspaceId, session.workspace.id))
+      .orderBy(desc(billingSubscriptions.updatedAt))
+      .limit(1);
+  }
   const paddle = paddleSettings();
   return (
     <SettingsWorkspace
       initialTab={params.tab ?? "profile"}
       billingSnapshot={{
+        schemaReady: billingSchemaReady,
         plan: billing && ["active", "trialing"].includes(billing.status) ? billing.plan : "Free",
         status: billing?.status ?? null,
         periodEnd: billing?.periodEnd?.toISOString() ?? null,
         sandbox: paddle.environment !== "live",
-        configured: Boolean(paddle.apiKey && (paddle.priceIds.Pro || paddle.priceIds.Agency)),
+        configured: billingSchemaReady && Boolean(paddle.apiKey && (paddle.priceIds.Pro || paddle.priceIds.Agency)),
         proAvailable: Boolean(paddle.priceIds.Pro),
         agencyAvailable: Boolean(paddle.priceIds.Agency),
       }}

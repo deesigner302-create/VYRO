@@ -17,20 +17,20 @@
 
 :root {
   color-scheme: light;
-  --page: #f6f7fb;
-  --app-bg: #f6f7fb;
+  --page: #f7f7fa;
+  --app-bg: #f7f7fa;
   --surface: #ffffff;
   --surface-veil: rgba(255,255,255,0.9);
-  --surface-soft: #fafbff;
-  --surface-hover: #f1f2f9;
-  --accent-soft: #f0edff;
-  --accent-border: #ddd6ff;
-  --app-border: #e7e9f1;
-  --text-primary: #1d2033;
-  --text-secondary: #585d73;
-  --text-muted: #7d8399;
-  --text-faint: #9da3b4;
-  --accent-text: #6051c9;
+  --surface-soft: #fafafc;
+  --surface-hover: #f4f3f9;
+  --accent-soft: #f4f2ff;
+  --accent-border: #e0daff;
+  --app-border: #e9e9f0;
+  --text-primary: #20212b;
+  --text-secondary: #5f6172;
+  --text-muted: #858797;
+  --text-faint: #a2a4b3;
+  --accent-text: #544bbd;
 }
 
 html[data-theme="dark"] {

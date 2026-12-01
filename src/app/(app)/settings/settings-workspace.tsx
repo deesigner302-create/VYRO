@@ -70,7 +70,7 @@ export function SettingsWorkspace({
   accounts,
 }: {
   initialTab: string;
-  billingSnapshot: {plan:string;status:string|null;periodEnd:string|null;sandbox:boolean;configured:boolean;proAvailable:boolean;agencyAvailable:boolean};
+  billingSnapshot: {plan:string;status:string|null;periodEnd:string|null;sandbox:boolean;configured:boolean;proAvailable:boolean;agencyAvailable:boolean;schemaReady:boolean};
   role: MemberRole;
   user: { name: string; email: string; jobTitle: string; avatarColor: string; settings: UserSettings };
   workspace: { name: string; plan: string; seats: number; renewalDate: string | null; settings: WorkspaceSettings };

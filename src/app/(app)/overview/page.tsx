@@ -19,7 +19,6 @@ import {
   Megaphone,
   RefreshCw,
   Clock,
-  FileText,
 } from "lucide-react";
 import { requireSession } from "@/lib/auth";
 import { getAccounts, getActivity, getAnalytics, getCampaigns, getPosts } from "@/lib/data";
@@ -121,46 +120,6 @@ export default async function OverviewPage({
     },
   ];
 
-  // Do not display seeded example metrics as real social analytics.
-  if (!accounts.some((account) => !account.isDemo && account.status === "connected")) {
-    return (
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--accent-text)]">{session.workspace.name}</p>
-            <h1 className="mt-1 text-[27px] font-bold tracking-tight text-[var(--text-primary)] sm:text-[32px]">{greeting}, {firstName}.</h1>
-            <p className="mt-1 text-[13px] text-[var(--text-muted)]">Your workspace is ready for the next big idea.</p>
-          </div>
-          <Link href="/studio" className="btn-primary"><Plus className="h-4 w-4" /> Create content</Link>
-        </div>
-        <div className="relative overflow-hidden rounded-[28px] border border-[var(--accent-border)] bg-[var(--surface)] px-6 py-11 sm:px-10 sm:py-14">
-          <div aria-hidden className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full bg-violet-500/10 blur-3xl" />
-          <div aria-hidden className="pointer-events-none absolute right-12 bottom-0 h-48 w-64 rounded-full bg-fuchsia-500/10 blur-3xl" />
-          <div className="relative max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-text)]"><Sparkles className="h-3.5 w-3.5" /> Your VYRO workspace</span>
-            <h2 className="mt-6 text-[28px] font-bold leading-tight tracking-[-.045em] text-[var(--text-primary)] sm:text-[44px]">Everything starts with <span className="vyro-gradient-text">one great connection.</span></h2>
-            <p className="mt-4 max-w-xl text-[14px] leading-7 text-[var(--text-secondary)]">Connect a supported social account to bring profile information into VYRO. In the meantime, create posts, build campaigns and organize your calendar.</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Link href="/integrations" className="btn-primary"><Link2 className="h-4 w-4" /> Connect an account <ArrowRight className="h-4 w-4" /></Link><Link href="/planner" className="btn-secondary"><CalendarDays className="h-4 w-4" /> Open calendar</Link></div>
-          </div>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            { icon: FileText, title: "Content studio", body: "Draft posts and store ideas in your own workspace.", href: "/studio", cta: "Create a draft" },
-            { icon: CalendarDays, title: "Content planner", body: "Build a clear calendar for your upcoming content.", href: "/planner", cta: "View calendar" },
-            { icon: Megaphone, title: "Campaigns", body: "Keep your campaigns and team workflow organized.", href: "/campaigns", cta: "Explore campaigns" },
-          ].map(({ icon: Icon, title, body, href, cta }) => (
-            <Link href={href} key={title} className="card card-hover group p-5">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)]"><Icon className="h-5 w-5" /></span>
-              <h3 className="mt-5 text-[15px] font-semibold text-[var(--text-primary)]">{title}</h3>
-              <p className="mt-1.5 min-h-12 text-[12.5px] leading-5 text-[var(--text-muted)]">{body}</p>
-              <span className="mt-5 inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent-text)]">{cta} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -175,7 +134,7 @@ export default async function OverviewPage({
             {greeting}, {firstName}!
           </h1>
           <p className="mt-1 text-[13.5px] text-[var(--text-muted)]">
-            Here&apos;s how your social presence is performing.{" "}
+            Your workspace overview and social performance.{" "}
             <span className="text-[var(--text-secondary)]">
               {range.label} · {toISODate(range.from)} → {toISODate(range.to)}
             </span>
@@ -197,7 +156,7 @@ export default async function OverviewPage({
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-[12px] text-[var(--accent-text)]">
         <Info className="h-3.5 w-3.5 shrink-0" />
         <span>
-          Live social analytics and external publishing depend on connected platform APIs.
+          Connect a social account to sync live platform analytics and unlock supported integrations.
         </span>
         <Link href="/integrations" className="ml-auto shrink-0 font-semibold underline-offset-2 hover:underline">
           Manage integrations

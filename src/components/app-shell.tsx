@@ -11,6 +11,7 @@ import {
   ChartLine,
   ChevronDown,
   ChevronLeft,
+  ChevronRight,
   CircleHelp,
   Images,
   Inbox,
@@ -121,6 +122,18 @@ export function AppShell({
           workspace={workspace}
           user={user}
         />
+        {collapsed && (
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            className="absolute -right-3 top-[18px] z-50 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--app-border)] bg-[var(--surface)] text-[var(--text-secondary)] shadow-sm transition hover:bg-[var(--surface-hover)]"
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            aria-expanded={false}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        )}
       </aside>
 
       {mobileOpen && (

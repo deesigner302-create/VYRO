@@ -4,7 +4,7 @@ import { getReport } from "@/lib/data";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getSession();
+  const session = await getSession({ allowDemoFallback: process.env.VYRO_GUEST_DEMO === "1" });
   if (!session) return new Response("Unauthorized", { status: 401 });
 
   const { id } = await params;

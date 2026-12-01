@@ -50,7 +50,9 @@ export type SessionContext = {
 };
 
 const PUBLIC_PREVIEW = process.env.VYRO_PUBLIC_PREVIEW === "1";
-const FALLBACK_EMAIL = PUBLIC_PREVIEW ? "priya@vyro.studio" : "alex@vyro.studio";
+const GUEST_DEMO = process.env.VYRO_GUEST_DEMO === "1";
+// Guest access always uses the seeded Viewer; never expose the sample Owner.
+const FALLBACK_EMAIL = "priya@vyro.studio";
 
 /**
  * Some preview iframes block cookies entirely, which would otherwise trap a
@@ -59,7 +61,7 @@ const FALLBACK_EMAIL = PUBLIC_PREVIEW ? "priya@vyro.studio" : "alex@vyro.studio"
  * opt-out-able and is never used on the sign-in screen itself.
  */
 async function demoFallbackSession(): Promise<SessionContext | null> {
-  if (!PUBLIC_PREVIEW && process.env.VYRO_DISABLE_DEMO_FALLBACK === "1") return null;
+  if (!PUBLIC_PREVIEW && !GUEST_DEMO) return null;
 
   const rows = await db
     .select({ user: users, workspace: workspaces, role: members.role, memberId: members.id })
@@ -103,7 +105,7 @@ export async function getSession(options: { allowDemoFallback?: boolean } = {}):
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) {
-    return options.allowDemoFallback ? demoFallbackSession() : null;
+    return options.allowDemoFallback && GUEST_DEMO ? demoFallbackSession() : null;
   }
 
   const rows = await db
@@ -125,8 +127,8 @@ export async function getSession(options: { allowDemoFallback?: boolean } = {}):
 
   const row = rows[0];
   if (!row) {
-    // Expired or revoked token: behave like a signed-out visitor.
-    return options.allowDemoFallback ? demoFallbackSession() : null;
+    // Expired session: only public, read-only navigation can use a sample Viewer.
+    return options.allowDemoFallback && GUEST_DEMO ? demoFallbackSession() : null;
   }
 
   return {
@@ -223,6 +225,9 @@ export async function authorize(
     return { error: fail("This is a public read-only preview. Changes are disabled.") };
   }
   const ctx = await getSession({ allowDemoFallback: true });
+  if (ctx?.viaFallback) {
+    return { error: fail("Sign in to save changes. The public demo is read-only.") };
+  }
   if (!ctx) {
     return { error: fail("Your session expired. Please sign in again.") };
   }

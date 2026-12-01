@@ -73,6 +73,7 @@ export function AppShell({
   counts,
   notifications,
   sessionFallback = false,
+  guestAuthEnabled = false,
   children,
 }: {
   user: ShellUser;
@@ -80,6 +81,7 @@ export function AppShell({
   counts: { unreadNotifications: number; unreadThreads: number; scheduledPosts: number };
   notifications: ShellNotification[];
   sessionFallback?: boolean;
+  guestAuthEnabled?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -172,16 +174,11 @@ export function AppShell({
       <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
         {sessionFallback && (
           <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-[11.5px] text-amber-800">
-            <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-              Cookie blocked
-            </span>
-            <span>
-              This browser isn&apos;t keeping the session cookie, so you&apos;re viewing the demo as the Owner. All demo
-              features still work.
-            </span>
-            <a href="/api/auth/demo?role=owner" className="ml-auto font-semibold underline-offset-2 hover:underline">
-              Refresh session
-            </a>
+            <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">Public preview</span>
+            <span>{guestAuthEnabled ? "You are exploring the read-only demo. Sign in or register to save content in your private workspace." : "You are exploring the shared, read-only demo workspace. Sign-in and saving are disabled in preview mode."}</span>
+            {guestAuthEnabled && (
+              <span className="ml-auto flex items-center gap-3"><Link href="/login" className="font-semibold underline underline-offset-2">Sign in</Link><Link href="/register" className="font-semibold underline underline-offset-2">Create account</Link></span>
+            )}
           </div>
         )}
         {children}

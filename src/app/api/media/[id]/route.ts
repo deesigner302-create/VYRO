@@ -1,12 +1,15 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { getSession } from "@/lib/auth";
 import { db } from "@/db";
 import { mediaAssets } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await getSession({ allowDemoFallback: process.env.VYRO_GUEST_DEMO === "1" });
+  if (!session) return new Response("Unauthorized", { status: 401 });
   const { id } = await params;
-  const rows = await db.select().from(mediaAssets).where(eq(mediaAssets.id, id)).limit(1);
+  const rows = await db.select().from(mediaAssets).where(and(eq(mediaAssets.id, id), eq(mediaAssets.workspaceId, session.workspace.id))).limit(1);
   const asset = rows[0];
 
   if (!asset) {
@@ -23,7 +26,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     headers: {
       "Content-Type": asset.mimeType,
       "Content-Length": String(buffer.byteLength),
-      "Cache-Control": "public, max-age=86400",
+      "Cache-Control": "private, max-age=3600",
       "Content-Disposition": `inline; filename="${asset.name.replace(/[^a-zA-Z0-9._-]/g, "_")}"`,
     },
   });

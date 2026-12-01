@@ -1,7 +1,7 @@
 # Optional Render Blueprint. Select Free; do not provision Render's 30-day Postgres.
 services:
   - type: web
-    name: vyro-public-demo
+    name: vyro-public-plus-accounts
     runtime: node
     plan: free
     buildCommand: npm install && npm run db:push && npm run build
@@ -11,6 +11,10 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: VYRO_PUBLIC_PREVIEW
+        value: "0"
+      - key: VYRO_GUEST_DEMO
+        value: "1"
+      - key: VYRO_ENABLE_SIGNUP
         value: "1"
       - key: NODE_VERSION
         value: "22.16.0"

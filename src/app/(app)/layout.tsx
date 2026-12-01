@@ -7,7 +7,7 @@ import { AppShell } from "@/components/app-shell";
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  await ensureDemoWorkspace();
+  if (process.env.VYRO_PUBLIC_PREVIEW === "1" || process.env.VYRO_GUEST_DEMO === "1") await ensureDemoWorkspace();
   const session = await requireSession();
   const [counts, notifications, team] = await Promise.all([
     getShellCounts(session.workspace.id),
@@ -34,6 +34,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       }}
       counts={counts}
       sessionFallback={session.viaFallback}
+      guestAuthEnabled={process.env.VYRO_PUBLIC_PREVIEW !== "1" && process.env.VYRO_GUEST_DEMO === "1"}
       notifications={notifications.map((notification) => ({
         id: notification.id,
         title: notification.title,

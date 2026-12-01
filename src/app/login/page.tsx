@@ -12,7 +12,7 @@ export default async function LoginPage({
   searchParams: Promise<{ reason?: string }>;
 }) {
   const params = await searchParams;
-  await ensureDemoWorkspace();
+  if (process.env.VYRO_PUBLIC_PREVIEW === "1") await ensureDemoWorkspace();
   if (process.env.VYRO_PUBLIC_PREVIEW === "1") redirect("/overview");
   const session = await getSession({ allowDemoFallback: false });
   if (session) redirect("/overview");
@@ -44,7 +44,7 @@ export default async function LoginPage({
         <div className="relative max-w-md">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11.5px] font-medium text-white/85">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-            Demo workspace · sample data only
+            Private workspace · sign in
           </p>
           <h1 className="text-[34px] font-semibold leading-[1.12] tracking-[-0.03em] xl:text-[42px]">
             Social media, orchestrated.
@@ -67,9 +67,9 @@ export default async function LoginPage({
           </div>
           <ul className="mt-8 space-y-2 text-[12.5px] text-white/65">
             {[
-              "Overview dashboard, analytics and 90 days of sample performance",
-              "Calendar, publishing queue and approval workflow",
-              "Content library with uploads, campaigns and social inbox",
+              "Manage campaigns, content drafts and approvals",
+              "Content calendar, publishing queue and team workflows",
+              "Content library, campaigns and simulated inbox",
             ].map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#a99bff]" />
@@ -87,7 +87,7 @@ export default async function LoginPage({
       </div>
 
       <div className="flex flex-1 items-center justify-center bg-[#f7f7fa] px-5 py-10 sm:px-8">
-        <LoginForm sessionReason={params.reason} />
+        <LoginForm sessionReason={params.reason} allowSignup={process.env.VYRO_ENABLE_SIGNUP === "1"} />
       </div>
     </div>
   );

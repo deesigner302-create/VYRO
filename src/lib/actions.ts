@@ -807,6 +807,11 @@ export async function saveWorkspace(input: {
 /* ---------------------------------- Team ---------------------------------- */
 
 export async function inviteMember(input: { name: string; email: string; role: MemberRole }): Promise<ActionResult> {
+  // The original invitation flow provisioned publicly-known `vyro-demo` passwords.
+  // Do not use that flow in a publicly accessible multi-user deployment.
+  if (process.env.VYRO_PUBLIC_PREVIEW !== "1") {
+    return fail("Team invitations are not available in this beta. Secure invite emails and password setup are required.");
+  }
   const auth = await authorize("admin", "invite team members");
   if (auth.error) return auth.error;
   const { ctx } = auth;
@@ -1011,7 +1016,7 @@ export async function changePassword(currentPassword: string, nextPassword: stri
   const user = rows[0];
   if (!user) return fail("Account not found.");
   if (!verifyPassword(currentPassword, user.passwordHash)) return fail("Your current password doesn't match.");
-  if (nextPassword.length < 8) return fail("New passwords need at least 8 characters.");
+  if (nextPassword.length < 12 || nextPassword.length > 128) return fail("New passwords need 12 to 128 characters.");
   await db.update(users).set({ passwordHash: hashPassword(nextPassword) }).where(eq(users.id, ctx.user.id));
   return done("Password updated. Use the new password next time you sign in.");
 }

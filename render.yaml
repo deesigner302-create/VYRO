@@ -1,0 +1,16 @@
+# Optional Render Blueprint. Select Free; do not provision Render's 30-day Postgres.
+services:
+  - type: web
+    name: vyro-public-demo
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run db:push && npm run build
+    startCommand: npm run start -- -H 0.0.0.0 -p $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: VYRO_PUBLIC_PREVIEW
+        value: "1"
+      - key: NODE_VERSION
+        value: "22.16.0"

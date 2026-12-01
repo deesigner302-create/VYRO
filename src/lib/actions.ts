@@ -135,16 +135,13 @@ export async function savePost(payload: PostPayload): Promise<ActionResult> {
   const approvalRequired = ctx.workspace.settings?.approvalRequired ?? true;
   const canApprove = ctx.role === "owner" || ctx.role === "admin";
 
-  let status: PostStatus = "draft";
-  let publishedAt: Date | null = null;
-  let failureReason: string | null = null;
-  if (payload.mode === "schedule") {
-    status = approvalRequired && !canApprove ? "in_review" : "scheduled";
-  }
-  if (payload.mode === "publish") {
-    status = "published";
-    publishedAt = new Date();
-  }
+  // Publishing is explicitly blocked above until an external delivery API is connected.
+  // Only draft and calendar scheduling are supported by this action.
+  const status: PostStatus = payload.mode === "schedule"
+    ? (approvalRequired && !canApprove ? "in_review" : "scheduled")
+    : "draft";
+  const publishedAt: Date | null = null;
+  const failureReason: string | null = null;
 
   const baseValues = {
     title,
@@ -184,48 +181,42 @@ export async function savePost(payload: PostPayload): Promise<ActionResult> {
     postId = created.id;
   }
 
-  const actionLabel =
-    payload.mode === "publish" ? "published" : payload.mode === "schedule" ? "scheduled" : "draft";
   await logPostEvent(
     ctx.workspace.id,
     postId,
-    actionLabel,
-    payload.mode === "publish"
-      ? "Saved in workspace; no external publishing API is connected."
-      : payload.mode === "schedule"
-        ? status === "in_review"
-          ? "Submitted for approval because this workspace requires review before publishing."
-          : "Added to the content calendar. Automatic publishing is not enabled."
-        : "Saved as a draft.",
+    payload.mode === "schedule" ? "scheduled" : "draft",
+    payload.mode === "schedule"
+      ? status === "in_review"
+        ? "Submitted for approval because this workspace requires review before publishing."
+        : "Added to the content calendar. Automatic publishing is not enabled."
+      : "Saved as a draft.",
     ctx.user.name,
   );
 
-  if (payload.mode !== "draft") {
+  if (payload.mode === "schedule") {
     await logActivity(
       ctx.workspace.id,
       ctx.user.name,
-      payload.mode === "publish" ? "publish" : "schedule",
-      payload.mode === "publish" ? "Content saved" : "Calendar updated",
-      `“${title}” · ${platforms.map((p) => p).join(", ")}`,
+      "schedule",
+      "Calendar updated",
+      `“${title}” · ${platforms.join(", ")}`,
     );
     await notify(
       ctx.workspace.id,
-      payload.mode === "publish" ? "publish" : "schedule",
-      payload.mode === "publish" ? "Content saved to workspace" : "Post queued for publishing",
-      `“${title}” — ${payload.mode === "publish" ? "saved" : "added to the calendar"} in VYRO.`,
+      "schedule",
+      "Post added to content calendar",
+      `“${title}” — added to the calendar in VYRO.`,
       "/queue",
     );
   }
 
   refresh();
   return done(
-    payload.mode === "publish"
-      ? "Saved to workspace. No external platform was contacted."
-      : payload.mode === "schedule"
-        ? status === "in_review"
-          ? "Submitted for approval. An admin or owner can approve it in the publishing queue."
-          : "Added to calendar. Automatic publishing is not yet configured."
-        : "Draft saved.",
+    payload.mode === "schedule"
+      ? status === "in_review"
+        ? "Submitted for approval. An admin or owner can approve it in the publishing queue."
+        : "Added to calendar. Automatic publishing is not yet configured."
+      : "Draft saved.",
     postId,
   );
 }

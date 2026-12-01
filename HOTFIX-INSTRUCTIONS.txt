@@ -1,0 +1,14 @@
+VYRO Render TS2367 hotfix
+==========================
+This hotfix fixes the TypeScript error in src/lib/actions.ts caused by checking
+for publish after the request has already been rejected.
+
+Steps:
+1. Extract this ZIP on your computer.
+2. GitHub repository > main > Add file > Upload files.
+3. Drag the included src folder to the upload area. It must preserve src/lib/actions.ts.
+4. Commit changes, then Render > Deploy latest commit if auto-deploy does not start.
+5. If the new deploy fails with a different error, share the new error logs.
+
+Do not change your DATABASE_URL or other environment settings for this patch.
+This patch does not add external social publishing.

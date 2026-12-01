@@ -112,13 +112,12 @@ export function InboxWorkspace({ role, threads, messages }: { role: string; thre
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="mb-1.5 flex items-center gap-2">
-            <DemoBadge label="Demo inbox" />
-            <span className="text-[11.5px] text-[#858797]">{unreadCount} unread conversation{unreadCount === 1 ? "" : "s"}</span>
+            <DemoBadge label="Social inbox" />
+            <span className="text-[11.5px] text-[var(--text-muted)]">{unreadCount} unread conversation{unreadCount === 1 ? "" : "s"}</span>
           </div>
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">Social inbox</h1>
-          <p className="mt-1 text-[13px] text-[#858797]">
-            Comments, messages and mentions in one place. Replies are stored in the demo workspace and clearly labelled —
-            no message is sent to a live platform.
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+            Comments, messages and mentions in one place. Use your workspace to review conversations. Platform replies require an active connection.
           </p>
         </div>
         <button
@@ -139,9 +138,9 @@ export function InboxWorkspace({ role, threads, messages }: { role: string; thre
 
       <div className="grid gap-3 lg:grid-cols-[340px_1fr]">
         <Card className="flex max-h-[calc(100vh-220px)] min-h-[420px] flex-col overflow-hidden">
-          <div className="space-y-2 border-b border-[#f0f0f5] p-2.5">
+          <div className="space-y-2 border-b border-[var(--app-border)] p-2.5">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a2a4b3]" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
               <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search conversations…" className="input !py-1.5 !pl-8 text-[12px]" />
             </div>
             <div className="flex flex-wrap items-center gap-1">
@@ -156,13 +155,13 @@ export function InboxWorkspace({ role, threads, messages }: { role: string; thre
               </select>
             </div>
             <div className="flex items-center gap-2 text-[10.5px]">
-              <label className="flex items-center gap-1 text-[#5f6172]">
-                <input type="checkbox" checked={unreadOnly} onChange={(event) => setUnreadOnly(event.target.checked)} className="h-3 w-3 rounded border-[#dcdce7]" /> Unread
+              <label className="flex items-center gap-1 text-[var(--text-secondary)]">
+                <input type="checkbox" checked={unreadOnly} onChange={(event) => setUnreadOnly(event.target.checked)} className="h-3 w-3 rounded border-[var(--app-border)]" /> Unread
               </label>
-              <label className="flex items-center gap-1 text-[#5f6172]">
-                <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} className="h-3 w-3 rounded border-[#dcdce7]" /> Archived
+              <label className="flex items-center gap-1 text-[var(--text-secondary)]">
+                <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} className="h-3 w-3 rounded border-[var(--app-border)]" /> Archived
               </label>
-              <span className="ml-auto text-[#a2a4b3]">{filtered.length} threads</span>
+              <span className="ml-auto text-[var(--text-faint)]">{filtered.length} threads</span>
             </div>
           </div>
           <div className="scroll-thin flex-1 divide-y divide-[#f6f6fa] overflow-y-auto">
@@ -175,8 +174,8 @@ export function InboxWorkspace({ role, threads, messages }: { role: string; thre
                   type="button"
                   onClick={() => openThread(thread)}
                   className={cn(
-                    "flex w-full items-start gap-2.5 px-2.5 py-2.5 text-left transition hover:bg-[#fafafc]",
-                    activeId === thread.id && "bg-[#faf9ff]",
+                    "flex w-full items-start gap-2.5 px-2.5 py-2.5 text-left transition hover:bg-[var(--surface-hover)]",
+                    activeId === thread.id && "bg-[var(--accent-soft)]",
                   )}
                 >
                   <span className="relative">
@@ -187,13 +186,13 @@ export function InboxWorkspace({ role, threads, messages }: { role: string; thre
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className={cn("truncate text-[12px]", thread.unread ? "font-semibold text-[#20212b]" : "font-medium text-[#3f4150]")}>{thread.participantName}</span>
-                      <span className="ml-auto shrink-0 text-[9.5px] text-[#a2a4b3]">{relativeTime(thread.lastMessageAt)}</span>
+                      <span className={cn("truncate text-[12px]", thread.unread ? "font-semibold text-[var(--text-primary)]" : "font-medium text-[var(--text-primary)]")}>{thread.participantName}</span>
+                      <span className="ml-auto shrink-0 text-[9.5px] text-[var(--text-faint)]">{relativeTime(thread.lastMessageAt)}</span>
                     </span>
-                    <span className="flex items-center gap-1 text-[10px] text-[#a2a4b3]">
+                    <span className="flex items-center gap-1 text-[10px] text-[var(--text-faint)]">
                       <TypeIcon className="h-2.5 w-2.5" /> {thread.type} · {thread.participantHandle}
                     </span>
-                    <span className={cn("mt-0.5 line-clamp-2 block text-[11px] leading-snug", thread.unread ? "text-[#3f4150]" : "text-[#858797]")}>{thread.preview}</span>
+                    <span className={cn("mt-0.5 line-clamp-2 block text-[11px] leading-snug", thread.unread ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>{thread.preview}</span>
                   </span>
                   {thread.unread && <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#635bdb]" />}
                 </button>
@@ -207,14 +206,14 @@ export function InboxWorkspace({ role, threads, messages }: { role: string; thre
             <EmptyState icon={InboxIcon} title="Select a conversation" description="Choose a thread to read the full conversation and reply." />
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-2 border-b border-[#f0f0f5] p-3">
+              <div className="flex flex-wrap items-center gap-2 border-b border-[var(--app-border)] p-3">
                 <button type="button" onClick={() => setActiveId(null)} className="btn-ghost btn-sm lg:hidden" aria-label="Back to list">
                   <ArrowLeft className="h-4 w-4" />
                 </button>
                 <Avatar name={active.participantName} color={active.avatarColor} size="lg" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-semibold">{active.participantName}</p>
-                  <p className="flex items-center gap-1 text-[10.5px] text-[#858797]">
+                  <p className="flex items-center gap-1 text-[10.5px] text-[var(--text-muted)]">
                     <PlatformIcon platform={active.platform} size="xs" muted /> {PLATFORM_META[active.platform].name} · {active.participantHandle} · {active.type}
                   </p>
                 </div>
@@ -227,24 +226,24 @@ export function InboxWorkspace({ role, threads, messages }: { role: string; thre
                   </button>
                 </div>
               </div>
-              <div className="scroll-thin flex-1 space-y-3 overflow-y-auto bg-[#fafafc] p-3.5">
+              <div className="scroll-thin flex-1 space-y-3 overflow-y-auto bg-[var(--surface-soft)] p-3.5">
                 {activeMessages.map((message) => (
                   <div key={message.id} className={cn("flex", message.authorType === "team" ? "justify-end" : "justify-start")}>
-                    <div className={cn("max-w-[85%] rounded-2xl px-3 py-2 text-[12px] leading-relaxed shadow-sm", message.authorType === "team" ? "bg-[#635bdb] text-white" : "border border-[#e9e9f0] bg-white text-[#3f4150]")}>
-                      <p className={cn("mb-0.5 text-[10px] font-medium", message.authorType === "team" ? "text-white/70" : "text-[#a2a4b3]")}>
+                    <div className={cn("max-w-[85%] rounded-2xl px-3 py-2 text-[12px] leading-relaxed shadow-sm", message.authorType === "team" ? "bg-[#635bdb] text-white" : "border border-[var(--app-border)] bg-[var(--surface)] text-[var(--text-primary)]")}>
+                      <p className={cn("mb-0.5 text-[10px] font-medium", message.authorType === "team" ? "text-white/70" : "text-[var(--text-faint)]")}>
                         {message.authorName} · {formatTime(message.createdAt)}
                       </p>
                       <p className="whitespace-pre-line">{message.body}</p>
                     </div>
                   </div>
                 ))}
-                {activeMessages.length === 0 && <p className="text-center text-[11.5px] text-[#858797]">No messages in this thread yet.</p>}
-                <div className="flex items-center gap-1.5 rounded-lg border border-dashed border-[#e2e2ea] bg-white/60 px-2 py-1.5 text-[10px] text-[#a2a4b3]">
-                  <Badge tone="warning">Demo</Badge> Replies are stored locally. Live platform delivery requires a configured
+                {activeMessages.length === 0 && <p className="text-center text-[11.5px] text-[var(--text-muted)]">No messages in this thread yet.</p>}
+                <div className="flex items-center gap-1.5 rounded-lg border border-dashed border-[var(--app-border)] bg-[var(--surface)]/60 px-2 py-1.5 text-[10px] text-[var(--text-faint)]">
+                  <Badge tone="warning">Local only</Badge> Replies stay in VYRO. Sending to a social platform requires a configured
                   {` ${PLATFORM_META[active.platform].name} `}integration.
                 </div>
               </div>
-              <div className="border-t border-[#f0f0f5] p-2.5">
+              <div className="border-t border-[var(--app-border)] p-2.5">
                 <div className="flex items-end gap-2">
                   <textarea
                     value={reply}

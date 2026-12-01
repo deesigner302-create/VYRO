@@ -1,3 +1,4 @@
+import { ConnectionPrompt } from "@/components/connection-prompt";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -109,17 +110,21 @@ export default async function AnalyticsPage({
     { label: "Link clicks", value: formatCompact(totals.linkClicks), icon: MousePointerClick, hint: "Outbound clicks" },
   ];
 
+  if (!accounts.some((account) => !account.isDemo && account.status === "connected")) {
+    return <ConnectionPrompt title="Analytics" description="See performance trends for your connected social accounts." />;
+  }
+
   return (
     <div className="space-y-5">
       <PageHeader
         eyebrow={
           <div className="mb-2 flex items-center gap-2">
-            <DemoBadge label="Sample dataset" />
-            <span className="text-[11.5px] text-[#858797]">Stored analytics · {analytics.rows.length} daily records in range</span>
+            <DemoBadge label="Performance data" />
+            <span className="text-[11.5px] text-[var(--text-muted)]">Stored analytics · {analytics.rows.length} daily records in range</span>
           </div>
         }
         title="Analytics"
-        description="Reach, engagement, audience and content performance from the demo workspace dataset. Filters and date ranges update every query."
+        description="Reach, engagement, audience and content performance from the workspace dataset. Filters and date ranges update every query."
         actions={
           <Link href="/reports" className="btn-primary btn-sm">
             <ArrowUpRight className="h-3.5 w-3.5" /> Build a report
@@ -128,14 +133,14 @@ export default async function AnalyticsPage({
       />
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-xl border border-[#e9e9f0] bg-white p-0.5">
+        <div className="flex rounded-xl border border-[var(--app-border)] bg-[var(--surface)] p-0.5">
           {RANGE_TABS.map((tab) => (
             <Link
               key={tab.key}
               href={`/analytics?range=${tab.key}${activePlatform ? `&platform=${activePlatform}` : ""}`}
               className={cn(
                 "rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition",
-                range.key === tab.key ? "bg-[#f1efff] text-[#544bbd]" : "text-[#5f6172] hover:bg-[#f7f7fa]",
+                range.key === tab.key ? "bg-[var(--accent-soft)] text-[var(--accent-text)]" : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]",
               )}
             >
               {tab.label}
@@ -145,13 +150,13 @@ export default async function AnalyticsPage({
             href={`/analytics?range=custom${activePlatform ? `&platform=${activePlatform}` : ""}`}
             className={cn(
               "rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition",
-              range.key === "custom" ? "bg-[#f1efff] text-[#544bbd]" : "text-[#5f6172] hover:bg-[#f7f7fa]",
+              range.key === "custom" ? "bg-[var(--accent-soft)] text-[var(--accent-text)]" : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]",
             )}
           >
             Custom
           </Link>
         </div>
-        <span className="text-[11.5px] text-[#a2a4b3]">{range.label}</span>
+        <span className="text-[11.5px] text-[var(--text-faint)]">{range.label}</span>
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <Link href={`/analytics?range=${range.key}`} className={cn("chip", !activePlatform && "chip-active")}>
             All platforms
@@ -172,12 +177,12 @@ export default async function AnalyticsPage({
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-5">
         {statCards.map((stat) => (
           <Card key={stat.label} className="p-4">
-            <div className="flex items-center gap-1.5 text-[#858797]">
+            <div className="flex items-center gap-1.5 text-[var(--text-muted)]">
               <stat.icon className="h-3.5 w-3.5" />
               <p className="text-[11.5px] font-medium">{stat.label}</p>
             </div>
             <p className="mt-2 text-[21px] font-semibold tracking-[-0.025em]">{stat.value}</p>
-            <p className="mt-0.5 text-[10.5px] text-[#a2a4b3]">{stat.hint}</p>
+            <p className="mt-0.5 text-[10.5px] text-[var(--text-faint)]">{stat.hint}</p>
           </Card>
         ))}
       </div>
@@ -188,7 +193,7 @@ export default async function AnalyticsPage({
             <h2 className="text-[14.5px] font-semibold">
               Performance overview {activePlatform ? `· ${PLATFORM_META[activePlatform].name}` : "· all platforms"}
             </h2>
-            <p className="mt-0.5 text-[12px] text-[#858797]">Toggle metrics or switch chart style. Tooltips show exact values.</p>
+            <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">Toggle metrics or switch chart style. Tooltips show exact values.</p>
           </div>
           <DemoBadge />
         </div>
@@ -205,7 +210,7 @@ export default async function AnalyticsPage({
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">
-          <CardHeader title="Platform comparison" subtitle="Reach versus engagement by connected account (sample data)." />
+          <CardHeader title="Platform comparison" subtitle="Reach versus engagement by connected account." />
           <div className="p-4 pt-2 sm:p-5 sm:pt-2">
             <PlatformComparisonChart
               data={comparison}
@@ -223,15 +228,15 @@ export default async function AnalyticsPage({
             <Sparkline data={followerGrowth} dataKey="value" color="#635BDB" height={80} />
             <div className="mt-3 space-y-2">
               <div className="flex items-center justify-between text-[12px]">
-                <span className="text-[#858797]">New followers</span>
+                <span className="text-[var(--text-muted)]">New followers</span>
                 <span className="font-semibold text-emerald-700">+{formatNumber(totals.newFollowers)}</span>
               </div>
               <div className="flex items-center justify-between text-[12px]">
-                <span className="text-[#858797]">Posts published</span>
+                <span className="text-[var(--text-muted)]">Posts published</span>
                 <span className="font-semibold">{formatNumber(totals.postsPublished)}</span>
               </div>
               <div className="flex items-center justify-between text-[12px]">
-                <span className="text-[#858797]">Reach per post</span>
+                <span className="text-[var(--text-muted)]">Reach per post</span>
                 <span className="font-semibold">
                   {formatNumber(totals.postsPublished ? totals.reach / totals.postsPublished : 0)}
                 </span>
@@ -242,10 +247,10 @@ export default async function AnalyticsPage({
                 <Link
                   key={platform.platform}
                   href={`/analytics?range=${range.key}&platform=${platform.platform}`}
-                  className="flex items-center gap-2 rounded-lg px-1 py-1 text-[11.5px] transition hover:bg-[#fafafc]"
+                  className="flex items-center gap-2 rounded-lg px-1 py-1 text-[11.5px] transition hover:bg-[var(--surface-hover)]"
                 >
                   <PlatformIcon platform={platform.platform} size="xs" />
-                  <span className="text-[#5f6172]">{PLATFORM_META[platform.platform].name}</span>
+                  <span className="text-[var(--text-secondary)]">{PLATFORM_META[platform.platform].name}</span>
                   <span className="ml-auto font-medium">{formatCompact(platform.reach)}</span>
                 </Link>
               ))}
@@ -256,7 +261,7 @@ export default async function AnalyticsPage({
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Card>
-          <CardHeader title="Audience demographics" subtitle="Sample audience split · age" />
+          <CardHeader title="Audience demographics" subtitle="Audience insights split · age" />
           <div className="p-4 sm:p-5">
             <SplitDonut data={ages} />
           </div>
@@ -265,27 +270,27 @@ export default async function AnalyticsPage({
           <CardHeader title="Gender split" subtitle="Declared by audience where available" />
           <div className="p-4 sm:p-5">
             <SplitDonut data={genders} colors={["#0E9F8F", "#635BDB", "#D9D1FF"]} />
-            <p className="mt-3 text-[10.5px] leading-relaxed text-[#a2a4b3]">
-              Demographics are aggregated sample data. VYRO never fabricates individual follower profiles.
+            <p className="mt-3 text-[10.5px] leading-relaxed text-[var(--text-faint)]">
+              Detailed demographics require permission from your connected account.
             </p>
           </div>
         </Card>
         <Card>
-          <CardHeader title="Top locations" subtitle="Follower distribution (sample)" />
+          <CardHeader title="Top locations" subtitle="Follower distribution" />
           <ul className="space-y-2.5 p-4 sm:p-5">
             {locations.map((location) => (
               <li key={location.id}>
                 <div className="flex items-center justify-between text-[12px]">
-                  <span className="text-[#20212b]">{location.label}</span>
-                  <span className="text-[#858797]">{formatCompact(location.value)}</span>
+                  <span className="text-[var(--text-primary)]">{location.label}</span>
+                  <span className="text-[var(--text-muted)]">{formatCompact(location.value)}</span>
                 </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#f0f0f6]">
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-hover)]">
                   <div
                     className="h-full rounded-full bg-[#635bdb]"
                     style={{ width: `${Math.min(100, (location.value / (locations[0]?.value || 1)) * 100)}%` }}
                   />
                 </div>
-                <p className="mt-0.5 text-[10.5px] text-[#a2a4b3]">{location.sublabel}</p>
+                <p className="mt-0.5 text-[10.5px] text-[var(--text-faint)]">{location.sublabel}</p>
               </li>
             ))}
           </ul>
@@ -294,10 +299,10 @@ export default async function AnalyticsPage({
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-1">
-          <CardHeader title="Active audience times" subtitle="Best times to publish (sample)" />
+          <CardHeader title="Active audience times" subtitle="Audience activity by hour" />
           <div className="p-4 sm:p-5">
             <AudienceBarChart data={times} color="#A99BFF" height={190} />
-            <p className="mt-2 text-[10.5px] text-[#a2a4b3]">Index score based on historical engagement in the sample dataset.</p>
+            <p className="mt-2 text-[10.5px] text-[var(--text-faint)]">Audience timing estimates depend on available account analytics.</p>
           </div>
         </Card>
 
@@ -314,9 +319,9 @@ export default async function AnalyticsPage({
               </p>
               <ul className="space-y-2">
                 {best.map((post) => (
-                  <li key={post.id} className="rounded-lg border border-[#e9e9f0] p-2">
+                  <li key={post.id} className="rounded-lg border border-[var(--app-border)] p-2">
                     <p className="line-clamp-1 text-[11.5px] font-medium">{post.title}</p>
-                    <p className="mt-0.5 text-[10.5px] text-[#858797]">
+                    <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
                       {formatCompact(post.metrics?.reach ?? 0)} reach · {formatCompact(post.metrics?.engagement ?? 0)} engagement
                     </p>
                   </li>
@@ -329,9 +334,9 @@ export default async function AnalyticsPage({
               </p>
               <ul className="space-y-2">
                 {worst.map((post) => (
-                  <li key={post.id} className="rounded-lg border border-[#e9e9f0] p-2">
+                  <li key={post.id} className="rounded-lg border border-[var(--app-border)] p-2">
                     <p className="line-clamp-1 text-[11.5px] font-medium">{post.title}</p>
-                    <p className="mt-0.5 text-[10.5px] text-[#858797]">
+                    <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
                       {formatCompact(post.metrics?.reach ?? 0)} reach · {formatCompact(post.metrics?.engagement ?? 0)} engagement
                     </p>
                   </li>
@@ -347,7 +352,7 @@ export default async function AnalyticsPage({
         <CardHeader
           title="Platform analytics"
           subtitle="Open a platform for isolated metrics and daily trends."
-          action={<Badge tone="violet"><ExternalLink className="h-3 w-3" /> Demo connections</Badge>}
+          action={<Badge tone="violet"><ExternalLink className="h-3 w-3" /> Not connected</Badge>}
         />
         <div className="grid gap-2 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-5">
           {analytics.platforms.map((platform) => (
@@ -355,15 +360,15 @@ export default async function AnalyticsPage({
               key={platform.platform}
               href={`/analytics?range=${range.key}&platform=${platform.platform}`}
               className={cn(
-                "rounded-xl border p-3 transition hover:border-[#d9d1ff]",
-                activePlatform === platform.platform ? "border-[#d9d1ff] bg-[#faf9ff]" : "border-[#e9e9f0]",
+                "rounded-xl border p-3 transition hover:border-[var(--accent-border)]",
+                activePlatform === platform.platform ? "border-[var(--accent-border)] bg-[var(--accent-soft)]" : "border-[var(--app-border)]",
               )}
             >
               <PlatformIcon platform={platform.platform} />
               <p className="mt-2 text-[12.5px] font-semibold">{PLATFORM_META[platform.platform].name}</p>
-              <p className="mt-1 text-[11px] text-[#858797]">{formatCompact(platform.reach)} reach</p>
-              <p className="text-[11px] text-[#858797]">{platform.engagementRate.toFixed(2)}% engagement</p>
-              <p className="mt-1.5 text-[10.5px] font-medium text-[#635bdb]">View platform →</p>
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">{formatCompact(platform.reach)} reach</p>
+              <p className="text-[11px] text-[var(--text-muted)]">{platform.engagementRate.toFixed(2)}% engagement</p>
+              <p className="mt-1.5 text-[10.5px] font-medium text-[var(--accent-text)]">View platform →</p>
             </Link>
           ))}
         </div>

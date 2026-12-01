@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((item) => (
           <div
             key={item.id}
-            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-[#e9e9f0] bg-white p-3.5 shadow-[0_18px_45px_-20px_rgba(32,33,43,0.45)]"
+            className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-[var(--app-border)] bg-[var(--surface)] p-3.5 shadow-[0_18px_45px_-20px_rgba(32,33,43,0.45)]"
             role="status"
           >
             <span
@@ -51,15 +51,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               {item.variant === "info" && <Info className="h-4 w-4" />}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-[#20212b]">{item.title}</p>
+              <p className="text-[13px] font-semibold text-[var(--text-primary)]">{item.title}</p>
               {item.description && (
-                <p className="mt-0.5 text-[12px] leading-relaxed text-[#6d6f80]">{item.description}</p>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--text-secondary)]">{item.description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={() => remove(item.id)}
-              className="rounded-md p-1 text-[#a2a4b3] transition hover:bg-[#f4f3f9] hover:text-[#20212b]"
+              className="rounded-md p-1 text-[var(--text-faint)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
               aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" />

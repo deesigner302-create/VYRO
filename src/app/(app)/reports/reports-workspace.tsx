@@ -81,10 +81,10 @@ export function ReportsWorkspace({
         <div>
           <div className="mb-1.5 flex items-center gap-2">
             <DemoBadge label="Stored analytics" />
-            <span className="text-[11.5px] text-[#858797]">Generated from database records, not screenshots</span>
+            <span className="text-[11.5px] text-[var(--text-muted)]">Generated from database records, not screenshots</span>
           </div>
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">Reports</h1>
-          <p className="mt-1 text-[13px] text-[#858797]">
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">
             Choose a period, accounts and metrics, then generate a shareable report. Export as CSV or save the print view
             as PDF.
           </p>
@@ -95,12 +95,12 @@ export function ReportsWorkspace({
       <div className="grid gap-4 lg:grid-cols-[380px_1fr]">
         <Card className="h-fit p-4">
           <div className="mb-3 flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#f1efff] text-[#544bbd]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-text)]">
               <Plus className="h-3.5 w-3.5" />
             </span>
             <div>
               <h2 className="text-[13.5px] font-semibold">Generate a report</h2>
-              <p className="text-[10.5px] text-[#858797]">Snapshots are stored with the workspace.</p>
+              <p className="text-[10.5px] text-[var(--text-muted)]">Snapshots are stored with the workspace.</p>
             </div>
           </div>
           <div className="space-y-3">
@@ -166,8 +166,8 @@ export function ReportsWorkspace({
             <button type="button" className="btn-primary w-full" disabled={pending} onClick={create}>
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />} Generate report
             </button>
-            <p className="text-[10.5px] leading-relaxed text-[#a2a4b3]">
-              Reports include a metric summary, platform breakdown and demo-mode disclosure. Empty selections are
+            <p className="text-[10.5px] leading-relaxed text-[var(--text-faint)]">
+              Reports include a metric summary, platform breakdown and data-source information. Empty selections are
               rejected by the server.
             </p>
           </div>
@@ -184,14 +184,14 @@ export function ReportsWorkspace({
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h2 className="text-[13.5px] font-semibold">{report.name}</h2>
-                    <p className="mt-0.5 text-[11px] text-[#858797]">
+                    <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
                       {formatDate(report.periodStart, { month: "short", day: "numeric" })} – {formatDate(report.periodEnd, { month: "short", day: "numeric", year: "numeric" })} ·{" "}
                       {report.createdByName} · generated {formatDate(report.createdAt, { month: "short", day: "numeric" })}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {report.platforms.map((platform) => <PlatformIcon key={platform} platform={platform} size="xs" />)}
-                    <DemoBadge label="Demo data" />
+                    <DemoBadge label="Workspace data" />
                   </div>
                 </div>
 
@@ -202,8 +202,8 @@ export function ReportsWorkspace({
                     { label: "Clicks", value: formatCompact(report.totals.clicks ?? 0) },
                     { label: "Impressions", value: formatCompact(report.totals.impressions ?? 0) },
                   ].map((metric) => (
-                    <div key={metric.label} className="rounded-lg border border-[#e9e9f0] p-2">
-                      <p className="text-[9.5px] uppercase tracking-wide text-[#a2a4b3]">{metric.label}</p>
+                    <div key={metric.label} className="rounded-lg border border-[var(--app-border)] p-2">
+                      <p className="text-[9.5px] uppercase tracking-wide text-[var(--text-faint)]">{metric.label}</p>
                       <p className="text-[13px] font-semibold">{metric.value}</p>
                     </div>
                   ))}
@@ -234,7 +234,7 @@ export function ReportsWorkspace({
                   </table>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#f4f4f8] pt-2.5">
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--app-border)] pt-2.5">
                   <Link href={`/reports/${report.id}`} className="btn-secondary btn-sm">
                     <Printer className="h-3.5 w-3.5" /> Open report
                   </Link>
@@ -248,7 +248,7 @@ export function ReportsWorkspace({
                     <Trash2 className="h-3.5 w-3.5" /> Delete
                   </button>
                 </div>
-                <p className="mt-1.5 text-[10px] text-[#a2a4b3]">{report.notes}</p>
+                <p className="mt-1.5 text-[10px] text-[var(--text-faint)]">{report.notes}</p>
               </Card>
             ))
           )}

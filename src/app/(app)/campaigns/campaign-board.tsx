@@ -193,10 +193,10 @@ export function CampaignBoard({
         <div>
           <div className="mb-1.5 flex items-center gap-2">
             <DemoBadge label="Sample campaigns" />
-            <span className="text-[11.5px] text-[#858797]">Performance derived from linked posts</span>
+            <span className="text-[11.5px] text-[var(--text-muted)]">Performance derived from linked posts</span>
           </div>
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">Campaigns</h1>
-          <p className="mt-1 text-[13px] text-[#858797]">
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">
             Group content into campaigns, track budget usage and compare performance across objectives.
           </p>
         </div>
@@ -213,9 +213,9 @@ export function CampaignBoard({
           { label: "Campaign reach", value: formatCompact(totals.reach), hint: "Published posts only" },
         ].map((stat) => (
           <Card key={stat.label} className="p-4">
-            <p className="text-[11.5px] font-medium text-[#858797]">{stat.label}</p>
+            <p className="text-[11.5px] font-medium text-[var(--text-muted)]">{stat.label}</p>
             <p className="mt-1 text-[22px] font-semibold tracking-[-0.02em]">{stat.value}</p>
-            <p className="mt-0.5 text-[10.5px] text-[#a2a4b3]">{stat.hint}</p>
+            <p className="mt-0.5 text-[10.5px] text-[var(--text-faint)]">{stat.hint}</p>
           </Card>
         ))}
       </div>
@@ -225,7 +225,7 @@ export function CampaignBoard({
         {Object.entries(CAMPAIGN_STATUS_META).map(([key, meta]) => (
           <button key={key} type="button" onClick={() => setFilter(key as CampaignStatus)} className={cn("chip", filter === key && "chip-active")}>
             {meta.label}
-            <span className="text-[10px] text-[#a2a4b3]">{stats.filter((item) => item.campaign.status === key).length}</span>
+            <span className="text-[10px] text-[var(--text-faint)]">{stats.filter((item) => item.campaign.status === key).length}</span>
           </button>
         ))}
       </div>
@@ -251,11 +251,11 @@ export function CampaignBoard({
                       <h2 className="text-[13.5px] font-semibold">{campaign.title}</h2>
                       <span className={cn("badge", meta.className)}>{meta.label}</span>
                     </div>
-                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[#858797]">{campaign.description}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-[var(--text-muted)]">{campaign.description}</p>
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-[#858797]">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-[var(--text-muted)]">
                   <span className="flex items-center gap-1"><CalendarDays className="h-3 w-3" /> {formatDate(campaign.startDate, { month: "short", day: "numeric" })} – {formatDate(campaign.endDate, { month: "short", day: "numeric" })}</span>
                   <span className="flex items-center gap-1"><DollarSign className="h-3 w-3" /> {formatCurrency(campaign.spend)} / {formatCurrency(campaign.budget)}</span>
                   <span className="flex items-center gap-1"><TrendingUp className="h-3 w-3" /> {item.engagementRate.toFixed(2)}% eng.</span>
@@ -272,10 +272,10 @@ export function CampaignBoard({
                   <Badge>{item.posts.length} posts</Badge>
                   <Badge tone="success">{item.published} published</Badge>
                   <Badge tone="violet">{item.scheduled} scheduled</Badge>
-                  <span className="ml-auto text-[10.5px] text-[#a2a4b3]">{formatCompact(item.reach)} reach</span>
+                  <span className="ml-auto text-[10.5px] text-[var(--text-faint)]">{formatCompact(item.reach)} reach</span>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#f4f4f8] pt-2.5">
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--app-border)] pt-2.5">
                   <button type="button" onClick={() => setDetailId(campaign.id)} className="btn-secondary btn-sm">View details</button>
                   <button type="button" className="btn-ghost btn-sm" onClick={() => openEdit(campaign)} disabled={!canEdit}><Pencil className="h-3.5 w-3.5" /> Edit</button>
                   {campaign.status === "active" ? (
@@ -296,10 +296,10 @@ export function CampaignBoard({
       {detail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <button type="button" aria-label="Close campaign details" onClick={() => setDetailId(null)} className="absolute inset-0 bg-[#20212b]/45" />
-          <div className="relative z-10 max-h-[88vh] w-full max-w-[640px] overflow-y-auto rounded-2xl border border-[#e9e9f0] bg-white shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#f0f0f5] p-4">
+          <div className="relative z-10 max-h-[88vh] w-full max-w-[640px] overflow-y-auto rounded-2xl border border-[var(--app-border)] bg-[var(--surface)] shadow-2xl">
+            <div className="flex items-start justify-between border-b border-[var(--app-border)] p-4">
               <div>
-                <p className="text-[10.5px] uppercase tracking-[0.08em] text-[#a2a4b3]">{detail.campaign.objective} campaign</p>
+                <p className="text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">{detail.campaign.objective} campaign</p>
                 <h2 className="mt-0.5 text-[15px] font-semibold">{detail.campaign.title}</h2>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   <span className={cn("badge", CAMPAIGN_STATUS_META[detail.campaign.status].className)}>{CAMPAIGN_STATUS_META[detail.campaign.status].label}</span>
@@ -309,7 +309,7 @@ export function CampaignBoard({
               <button type="button" onClick={() => setDetailId(null)} className="btn-ghost btn-sm" aria-label="Close"><X className="h-4 w-4" /></button>
             </div>
             <div className="space-y-4 p-4">
-              <p className="text-[12px] leading-relaxed text-[#5f6172]">{detail.campaign.description || "No description yet."}</p>
+              <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">{detail.campaign.description || "No description yet."}</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {[
                   { label: "Reach", value: formatCompact(detail.reach) },
@@ -317,15 +317,15 @@ export function CampaignBoard({
                   { label: "Published", value: String(detail.published) },
                   { label: "Scheduled", value: String(detail.scheduled) },
                 ].map((metric) => (
-                  <div key={metric.label} className="rounded-lg border border-[#e9e9f0] p-2">
-                    <p className="text-[9.5px] uppercase tracking-wide text-[#a2a4b3]">{metric.label}</p>
+                  <div key={metric.label} className="rounded-lg border border-[var(--app-border)] p-2">
+                    <p className="text-[9.5px] uppercase tracking-wide text-[var(--text-faint)]">{metric.label}</p>
                     <p className="text-[13px] font-semibold">{metric.value}</p>
                   </div>
                 ))}
               </div>
-              <div className="rounded-xl border border-[#e9e9f0] p-3">
+              <div className="rounded-xl border border-[var(--app-border)] p-3">
                 <div className="mb-1 flex items-center justify-between text-[11.5px]">
-                  <span className="text-[#858797]">Budget usage</span>
+                  <span className="text-[var(--text-muted)]">Budget usage</span>
                   <span className="font-medium">{formatCurrency(detail.campaign.spend)} of {formatCurrency(detail.campaign.budget)}</span>
                 </div>
                 <Progress value={detail.campaign.budget ? (detail.campaign.spend / detail.campaign.budget) * 100 : 0} />
@@ -339,18 +339,18 @@ export function CampaignBoard({
                     height={170}
                   />
                 ) : (
-                  <p className="mt-2 rounded-lg border border-dashed border-[#e2e2ea] p-3 text-[11.5px] text-[#858797]">No posts linked yet.</p>
+                  <p className="mt-2 rounded-lg border border-dashed border-[var(--app-border)] p-3 text-[11.5px] text-[var(--text-muted)]">No posts linked yet.</p>
                 )}
               </div>
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-[12.5px] font-semibold">Related posts</h3>
-                  <Link href="/studio" className="text-[11px] font-medium text-[#635bdb] hover:underline">Create post</Link>
+                  <Link href="/studio" className="text-[11px] font-medium text-[var(--accent-text)] hover:underline">Create post</Link>
                 </div>
                 <ul className="mt-1.5 space-y-1.5">
                   {detail.posts.slice(0, 6).map((post) => (
-                    <li key={post.id} className="flex items-center gap-2 rounded-lg border border-[#e9e9f0] p-2">
-                      <span className="h-7 w-7 shrink-0 overflow-hidden rounded bg-[#f4f3f9]">
+                    <li key={post.id} className="flex items-center gap-2 rounded-lg border border-[var(--app-border)] p-2">
+                      <span className="h-7 w-7 shrink-0 overflow-hidden rounded bg-[var(--surface-hover)]">
                         {post.mediaThumb ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={post.mediaThumb} alt="" className="h-full w-full object-cover" />
@@ -358,17 +358,17 @@ export function CampaignBoard({
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[11.5px] font-medium">{post.title}</p>
-                        <p className="text-[10px] text-[#858797]">{post.scheduledAt ? formatDate(post.scheduledAt, { month: "short", day: "numeric" }) : "Unscheduled"}</p>
+                        <p className="text-[10px] text-[var(--text-muted)]">{post.scheduledAt ? formatDate(post.scheduledAt, { month: "short", day: "numeric" }) : "Unscheduled"}</p>
                       </div>
                       <StatusBadge status={post.status} />
-                      <Link href={`/studio?post=${post.id}`} className="text-[10.5px] font-medium text-[#635bdb] hover:underline">Edit</Link>
+                      <Link href={`/studio?post=${post.id}`} className="text-[10.5px] font-medium text-[var(--accent-text)] hover:underline">Edit</Link>
                     </li>
                   ))}
-                  {detail.posts.length === 0 && <li className="text-[11.5px] text-[#858797]">No posts linked to this campaign yet.</li>}
+                  {detail.posts.length === 0 && <li className="text-[11.5px] text-[var(--text-muted)]">No posts linked to this campaign yet.</li>}
                 </ul>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 border-t border-[#f0f0f5] p-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--app-border)] p-3">
               <button type="button" className="btn-secondary btn-sm" onClick={() => openEdit(detail.campaign)} disabled={!canEdit}><Pencil className="h-3.5 w-3.5" /> Edit</button>
               {detail.campaign.status !== "completed" && (
                 <button type="button" className="btn-secondary btn-sm" disabled={!canEdit || pending} onClick={() => changeStatus(detail.campaign.id, "completed")}><CheckCircle2 className="h-3.5 w-3.5" /> Mark complete</button>
@@ -384,8 +384,8 @@ export function CampaignBoard({
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <button type="button" aria-label="Close campaign form" onClick={() => setFormOpen(false)} className="absolute inset-0 bg-[#20212b]/45" />
-          <div className="relative z-10 max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-2xl border border-[#e9e9f0] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#f0f0f5] p-4">
+          <div className="relative z-10 max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-2xl border border-[var(--app-border)] bg-[var(--surface)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] p-4">
               <h2 className="text-[14px] font-semibold">{editing ? "Edit campaign" : "Create campaign"}</h2>
               <button type="button" onClick={() => setFormOpen(false)} className="btn-ghost btn-sm" aria-label="Close"><X className="h-4 w-4" /></button>
             </div>
@@ -452,7 +452,7 @@ export function CampaignBoard({
                 </div>
               </div>
             </div>
-            <div className="flex justify-end gap-2 border-t border-[#f0f0f5] p-3">
+            <div className="flex justify-end gap-2 border-t border-[var(--app-border)] p-3">
               <button type="button" onClick={() => setFormOpen(false)} className="btn-secondary btn-sm">Cancel</button>
               <button type="button" disabled={pending || !canEdit} onClick={submit} className="btn-primary btn-sm">
                 {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}

@@ -161,11 +161,11 @@ export function PlannerBoard({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="mb-1.5 flex items-center gap-2">
-            <DemoBadge label="Demo workspace" />
-            <span className="text-[11.5px] text-[#858797]">{filtered.length} posts in view</span>
+            <DemoBadge label="Workspace" />
+            <span className="text-[11.5px] text-[var(--text-muted)]">{filtered.length} posts in view</span>
           </div>
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">Content planner</h1>
-          <p className="mt-1 text-[13px] text-[#858797]">
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">
             Drag any scheduled post to a new day to reschedule it instantly. Click a post to open content details.
           </p>
         </div>
@@ -176,7 +176,7 @@ export function PlannerBoard({
 
       <div className="card p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg border border-[#e9e9f0] p-0.5">
+          <div className="flex rounded-lg border border-[var(--app-border)] p-0.5">
             {VIEWS.map((option) => (
               <button
                 key={option.key}
@@ -184,7 +184,7 @@ export function PlannerBoard({
                 onClick={() => setView(option.key)}
                 className={cn(
                   "rounded-md px-2.5 py-1.5 text-[12px] font-medium transition",
-                  view === option.key ? "bg-[#f1efff] text-[#544bbd]" : "text-[#5f6172] hover:bg-[#f7f7fa]",
+                  view === option.key ? "bg-[var(--accent-soft)] text-[var(--accent-text)]" : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]",
                 )}
               >
                 {option.label}
@@ -208,7 +208,7 @@ export function PlannerBoard({
           )}
 
           <div className="relative ml-auto min-w-[160px] flex-1 sm:max-w-[220px]">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a2a4b3]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search content…" className="input !py-1.5 !pl-8 text-[12px]" />
           </div>
           <select value={platform} onChange={(event) => setPlatform(event.target.value as Platform | "all")} className="input !w-auto !py-1.5 text-[12px]">
@@ -228,21 +228,21 @@ export function PlannerBoard({
             ))}
           </select>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-[#f4f4f8] pt-2">
+        <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-[var(--app-border)] pt-2">
           {Object.entries(POST_STATUS_META).map(([key, meta]) => (
-            <span key={key} className="flex items-center gap-1 text-[10.5px] text-[#858797]">
+            <span key={key} className="flex items-center gap-1 text-[10.5px] text-[var(--text-muted)]">
               <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[key])} /> {meta.label}
             </span>
           ))}
-          <span className="ml-auto text-[10.5px] text-[#a2a4b3]">Drag & drop is enabled for roles with edit access.</span>
+          <span className="ml-auto text-[10.5px] text-[var(--text-faint)]">Drag & drop is enabled for roles with edit access.</span>
         </div>
       </div>
 
       {view === "month" && (
         <div className="card overflow-hidden">
-          <div className="grid grid-cols-7 border-b border-[#f0f0f5] bg-[#fbfbfd]">
+          <div className="grid grid-cols-7 border-b border-[var(--app-border)] bg-[var(--surface-soft)]">
             {(weekStartsMonday ? ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).map((day) => (
-              <div key={day} className="px-2 py-1.5 text-center text-[10.5px] font-semibold uppercase tracking-wide text-[#858797]">
+              <div key={day} className="px-2 py-1.5 text-center text-[10.5px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                 <span className="hidden sm:inline">{day}</span>
                 <span className="sm:hidden">{day[0]}</span>
               </div>
@@ -264,16 +264,16 @@ export function PlannerBoard({
                     if (id) move(id, day);
                   }}
                   className={cn(
-                    "min-h-[92px] border-b border-r border-[#f4f4f8] p-1.5 transition sm:min-h-[112px]",
-                    !isCurrentMonth && "bg-[#fbfbfd]",
-                    isToday && "bg-[#faf9ff]",
+                    "min-h-[92px] border-b border-r border-[var(--app-border)] p-1.5 transition sm:min-h-[112px]",
+                    !isCurrentMonth && "bg-[var(--surface-soft)]",
+                    isToday && "bg-[var(--accent-soft)]",
                   )}
                 >
                   <div className="mb-1 flex items-center justify-between">
-                    <span className={cn("text-[10.5px] font-medium", isCurrentMonth ? "text-[#5f6172]" : "text-[#c3c4cf]", isToday && "flex h-4 w-4 items-center justify-center rounded-full bg-[#635bdb] text-[9.5px] text-white")}>
+                    <span className={cn("text-[10.5px] font-medium", isCurrentMonth ? "text-[var(--text-secondary)]" : "text-[var(--text-faint)]", isToday && "flex h-4 w-4 items-center justify-center rounded-full bg-[#635bdb] text-[9.5px] text-white")}>
                       {day.getDate()}
                     </span>
-                    {dayPosts.length > 2 && <span className="text-[9px] text-[#a2a4b3]">+{dayPosts.length - 2}</span>}
+                    {dayPosts.length > 2 && <span className="text-[9px] text-[var(--text-faint)]">+{dayPosts.length - 2}</span>}
                   </div>
                   <div className="space-y-1">
                     {dayPosts.slice(0, 2).map((post) => (
@@ -283,11 +283,11 @@ export function PlannerBoard({
                         draggable={canEdit}
                         onDragStart={(event) => event.dataTransfer.setData("text/post-id", post.id)}
                         onClick={() => setDetail(post)}
-                        className="flex w-full items-center gap-1 rounded-md border border-[#e9e9f0] bg-white px-1 py-1 text-left transition hover:border-[#d9d1ff] hover:bg-[#faf9ff]"
+                        className="flex w-full items-center gap-1 rounded-md border border-[var(--app-border)] bg-[var(--surface)] px-1 py-1 text-left transition hover:border-[var(--accent-border)] hover:bg-[var(--surface-hover)]"
                         title={post.title}
                       >
                         <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", STATUS_DOT[post.status])} />
-                        <span className="min-w-0 flex-1 truncate text-[9.5px] font-medium text-[#3f4150]">{post.title}</span>
+                        <span className="min-w-0 flex-1 truncate text-[9.5px] font-medium text-[var(--text-primary)]">{post.title}</span>
                       </button>
                     ))}
                     {dayPosts.length === 0 && <p className="hidden text-[9px] text-transparent sm:block">—</p>}
@@ -314,10 +314,10 @@ export function PlannerBoard({
                     const id = event.dataTransfer.getData("text/post-id");
                     if (id) move(id, day);
                   }}
-                  className={cn("min-h-[280px] border-r border-[#f4f4f8] p-2", key === toISODate(new Date()) && "bg-[#faf9ff]")}
+                  className={cn("min-h-[280px] border-r border-[var(--app-border)] p-2", key === toISODate(new Date()) && "bg-[var(--accent-soft)]")}
                 >
                   <div className="mb-2">
-                    <p className="text-[10px] uppercase tracking-wide text-[#a2a4b3]">{new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(day)}</p>
+                    <p className="text-[10px] uppercase tracking-wide text-[var(--text-faint)]">{new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(day)}</p>
                     <p className="text-[13px] font-semibold">{day.getDate()}</p>
                   </div>
                   <div className="space-y-1.5">
@@ -328,16 +328,16 @@ export function PlannerBoard({
                         draggable={canEdit}
                         onDragStart={(event) => event.dataTransfer.setData("text/post-id", post.id)}
                         onClick={() => setDetail(post)}
-                        className="w-full rounded-lg border border-[#e9e9f0] p-1.5 text-left transition hover:border-[#d9d1ff]"
+                        className="w-full rounded-lg border border-[var(--app-border)] p-1.5 text-left transition hover:border-[var(--accent-border)]"
                       >
                         <div className="flex items-center gap-1">
                           <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[post.status])} />
-                          <span className="text-[9px] text-[#858797]">{post.scheduledAt ? formatTime(post.scheduledAt) : ""}</span>
+                          <span className="text-[9px] text-[var(--text-muted)]">{post.scheduledAt ? formatTime(post.scheduledAt) : ""}</span>
                         </div>
                         <p className="mt-0.5 line-clamp-2 text-[10px] font-medium leading-snug">{post.title}</p>
                       </button>
                     ))}
-                    {dayPosts.length === 0 && <p className="rounded border border-dashed border-[#eeeef4] p-2 text-center text-[9.5px] text-[#c3c4cf]">Drop here</p>}
+                    {dayPosts.length === 0 && <p className="rounded border border-dashed border-[var(--app-border)] p-2 text-center text-[9.5px] text-[var(--text-faint)]">Drop here</p>}
                   </div>
                 </div>
               );
@@ -348,23 +348,23 @@ export function PlannerBoard({
 
       {view === "day" && (
         <div className="card overflow-hidden">
-          <div className="border-b border-[#f0f0f5] px-4 py-2.5">
+          <div className="border-b border-[var(--app-border)] px-4 py-2.5">
             <p className="text-[13px] font-semibold">{title}</p>
-            <p className="text-[11px] text-[#858797]">{(byDate.get(toISODate(anchor)) ?? []).length} pieces of content scheduled</p>
+            <p className="text-[11px] text-[var(--text-muted)]">{(byDate.get(toISODate(anchor)) ?? []).length} pieces of content scheduled</p>
           </div>
           <div className="divide-y divide-[#f4f4f8]">
             {Array.from({ length: 14 }, (_, index) => index + 7).map((hour) => {
               const dayPosts = (byDate.get(toISODate(anchor)) ?? []).filter((post) => post.scheduledAt && new Date(post.scheduledAt).getHours() === hour);
               return (
                 <div key={hour} className="flex gap-3 px-4 py-2">
-                  <span className="w-14 shrink-0 pt-1 text-[10.5px] text-[#a2a4b3]">{`${hour}`.padStart(2, "0")}:00</span>
+                  <span className="w-14 shrink-0 pt-1 text-[10.5px] text-[var(--text-faint)]">{`${hour}`.padStart(2, "0")}:00</span>
                   <div className="flex-1 space-y-1.5">
                     {dayPosts.map((post) => (
                       <button
                         key={post.id}
                         type="button"
                         onClick={() => setDetail(post)}
-                        className="flex w-full items-center gap-2 rounded-lg border border-[#e9e9f0] px-2 py-1.5 text-left transition hover:border-[#d9d1ff]"
+                        className="flex w-full items-center gap-2 rounded-lg border border-[var(--app-border)] px-2 py-1.5 text-left transition hover:border-[var(--accent-border)]"
                       >
                         <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[post.status])} />
                         <span className="min-w-0 flex-1 truncate text-[11.5px] font-medium">{post.title}</span>
@@ -401,10 +401,10 @@ export function PlannerBoard({
                     .slice()
                     .sort((a, b) => (b.scheduledAt ?? b.updatedAt).localeCompare(a.scheduledAt ?? a.updatedAt))
                     .map((post) => (
-                      <tr key={post.id} className="transition hover:bg-[#fbfbfd]">
+                      <tr key={post.id} className="transition hover:bg-[var(--surface-hover)]">
                         <td className="px-4 py-2">
                           <button type="button" onClick={() => setDetail(post)} className="flex items-center gap-2 text-left">
-                            <span className="h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[#f4f3f9]">
+                            <span className="h-8 w-8 shrink-0 overflow-hidden rounded-md bg-[var(--surface-hover)]">
                               {post.mediaThumb ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img src={post.mediaThumb} alt="" className="h-full w-full object-cover" />
@@ -412,7 +412,7 @@ export function PlannerBoard({
                             </span>
                             <span className="min-w-0">
                               <span className="block max-w-[240px] truncate text-[12px] font-medium">{post.title}</span>
-                              <span className="block text-[10px] text-[#a2a4b3]">{post.authorName ?? "—"}</span>
+                              <span className="block text-[10px] text-[var(--text-faint)]">{post.authorName ?? "—"}</span>
                             </span>
                           </button>
                         </td>
@@ -425,11 +425,11 @@ export function PlannerBoard({
                             ))}
                           </div>
                         </td>
-                        <td className="px-4 py-2 text-[11.5px] text-[#5f6172]">{post.campaignTitle ?? "—"}</td>
+                        <td className="px-4 py-2 text-[11.5px] text-[var(--text-secondary)]">{post.campaignTitle ?? "—"}</td>
                         <td className="px-4 py-2 text-[11.5px]">{post.scheduledAt ? formatDate(post.scheduledAt, { month: "short", day: "numeric" }) + " · " + formatTime(post.scheduledAt) : "Unscheduled"}</td>
                         <td className="px-4 py-2"><StatusBadge status={post.status} /></td>
                         <td className="px-4 py-2 text-right">
-                          <Link href={`/studio?post=${post.id}`} className="text-[11px] font-medium text-[#635bdb] hover:underline">
+                          <Link href={`/studio?post=${post.id}`} className="text-[11px] font-medium text-[var(--accent-text)] hover:underline">
                             Edit
                           </Link>
                         </td>
@@ -445,10 +445,10 @@ export function PlannerBoard({
       {detail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <button type="button" aria-label="Close details" onClick={() => setDetail(null)} className="absolute inset-0 bg-[#20212b]/45" />
-          <div className="relative z-10 max-h-[88vh] w-full max-w-[520px] overflow-y-auto rounded-2xl border border-[#e9e9f0] bg-white shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#f0f0f5] p-4">
+          <div className="relative z-10 max-h-[88vh] w-full max-w-[520px] overflow-y-auto rounded-2xl border border-[var(--app-border)] bg-[var(--surface)] shadow-2xl">
+            <div className="flex items-start justify-between border-b border-[var(--app-border)] p-4">
               <div className="flex items-start gap-2.5">
-                <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#f4f3f9]">
+                <span className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[var(--surface-hover)]">
                   {detail.mediaThumb ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={detail.mediaThumb} alt="" className="h-full w-full object-cover" />
@@ -469,27 +469,27 @@ export function PlannerBoard({
               </button>
             </div>
             <div className="space-y-3 p-4">
-              <div className="rounded-xl bg-[#fafafc] p-3 text-[12px] leading-relaxed text-[#3f4150]">
+              <div className="rounded-xl bg-[var(--surface-soft)] p-3 text-[12px] leading-relaxed text-[var(--text-primary)]">
                 <p className="line-clamp-6 whitespace-pre-line">{detail.caption || "No caption yet."}</p>
-                <p className="mt-2 text-[11px] text-[#6a5fe0]">{detail.hashtags.join(" ")}</p>
+                <p className="mt-2 text-[11px] text-[var(--accent-text)]">{detail.hashtags.join(" ")}</p>
               </div>
               <dl className="grid grid-cols-2 gap-2 text-[11.5px]">
-                <div className="rounded-lg border border-[#e9e9f0] p-2">
-                  <dt className="text-[10px] uppercase tracking-wide text-[#a2a4b3]">Scheduled</dt>
+                <div className="rounded-lg border border-[var(--app-border)] p-2">
+                  <dt className="text-[10px] uppercase tracking-wide text-[var(--text-faint)]">Scheduled</dt>
                   <dd className="mt-0.5 font-medium">
                     {detail.scheduledAt ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(detail.scheduledAt)) : "Not scheduled"}
                   </dd>
                 </div>
-                <div className="rounded-lg border border-[#e9e9f0] p-2">
-                  <dt className="text-[10px] uppercase tracking-wide text-[#a2a4b3]">Campaign</dt>
+                <div className="rounded-lg border border-[var(--app-border)] p-2">
+                  <dt className="text-[10px] uppercase tracking-wide text-[var(--text-faint)]">Campaign</dt>
                   <dd className="mt-0.5 font-medium">{detail.campaignTitle ?? "None"}</dd>
                 </div>
-                <div className="rounded-lg border border-[#e9e9f0] p-2">
-                  <dt className="text-[10px] uppercase tracking-wide text-[#a2a4b3]">Author</dt>
+                <div className="rounded-lg border border-[var(--app-border)] p-2">
+                  <dt className="text-[10px] uppercase tracking-wide text-[var(--text-faint)]">Author</dt>
                   <dd className="mt-0.5 font-medium">{detail.authorName ?? "—"}</dd>
                 </div>
-                <div className="rounded-lg border border-[#e9e9f0] p-2">
-                  <dt className="text-[10px] uppercase tracking-wide text-[#a2a4b3]">Metrics</dt>
+                <div className="rounded-lg border border-[var(--app-border)] p-2">
+                  <dt className="text-[10px] uppercase tracking-wide text-[var(--text-faint)]">Metrics</dt>
                   <dd className="mt-0.5 font-medium">{detail.metrics ? `${detail.metrics.reach.toLocaleString()} reach` : "Not published"}</dd>
                 </div>
               </dl>
@@ -515,7 +515,7 @@ export function PlannerBoard({
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2 border-t border-[#f0f0f5] p-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--app-border)] p-3">
               <Link href={`/studio?post=${detail.id}`} className="btn-secondary btn-sm">
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </Link>
@@ -550,7 +550,7 @@ export function PlannerBoard({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#858797]">
+      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
         <CalendarDays className="h-3.5 w-3.5" />
         <span>Calendar shows scheduled, approved, in-review, published and failed content.</span>
         <GripVertical className="ml-auto h-3.5 w-3.5" />

@@ -128,7 +128,7 @@ export function Composer({
         return;
       }
       push({
-        title: mode === "publish" ? "Published in demo mode" : mode === "schedule" ? "Post scheduled" : "Draft saved",
+        title: mode === "publish" ? "Saved to workspace" : mode === "schedule" ? "Added to calendar" : "Draft saved",
         description: result.message,
         variant: "success",
       });
@@ -172,7 +172,7 @@ export function Composer({
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/planner" className="mb-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#858797] transition hover:text-[#20212b]">
+          <Link href="/planner" className="mb-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--text-muted)] transition hover:text-[var(--text-primary)]">
             <ArrowLeft className="h-3 w-3" /> Back to planner
           </Link>
           <div className="flex flex-wrap items-center gap-2">
@@ -184,12 +184,11 @@ export function Composer({
                 {POST_STATUS_META[editing.status as keyof typeof POST_STATUS_META]?.label ?? editing.status}
               </span>
             ) : (
-              <DemoBadge label="Demo publishing" />
+              <DemoBadge label="Publishing setup" />
             )}
           </div>
-          <p className="mt-1 max-w-2xl text-[13px] text-[#858797]">
-            Draft, preview and schedule content across every connected account. Publishing is simulated in this demo
-            workspace and labelled in the queue.
+          <p className="mt-1 max-w-2xl text-[13px] text-[var(--text-muted)]">
+            Write, preview and organize your posts in one place. External publishing requires a connected platform.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -213,7 +212,7 @@ export function Composer({
           <Card className="p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-[14px] font-semibold">Post details</h2>
-              <span className="text-[11px] text-[#a2a4b3]">{caption.length}/2200</span>
+              <span className="text-[11px] text-[var(--text-faint)]">{caption.length}/2200</span>
             </div>
             <div className="space-y-3.5">
               <div>
@@ -326,19 +325,19 @@ export function Composer({
                     }
                     className={cn(
                       "flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition",
-                      selected ? "border-[#d9d1ff] bg-[#faf9ff]" : "border-[#e9e9f0] hover:border-[#dcdce7]",
+                      selected ? "border-[var(--accent-border)] bg-[var(--accent-soft)]" : "border-[var(--app-border)] hover:border-[var(--app-border)]",
                     )}
                     aria-pressed={selected}
                   >
                     <PlatformIcon platform={account.platform} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-medium">{PLATFORM_META[account.platform].name}</span>
-                      <span className="block truncate text-[10.5px] text-[#858797]">{account.handle}</span>
+                      <span className="block truncate text-[10.5px] text-[var(--text-muted)]">{account.handle}</span>
                     </span>
                     <span
                       className={cn(
                         "flex h-4 w-4 shrink-0 items-center justify-center rounded border",
-                        selected ? "border-[#635bdb] bg-[#635bdb] text-white" : "border-[#dcdce7]",
+                        selected ? "border-[#635bdb] bg-[#635bdb] text-white" : "border-[var(--app-border)]",
                       )}
                     >
                       {selected && <Check className="h-3 w-3" />}
@@ -347,8 +346,8 @@ export function Composer({
                 );
               })}
             </div>
-            <p className="mt-2 text-[10.5px] text-[#a2a4b3]">
-              Demo accounts only. Selecting a platform previews and validates the post for that network.
+            <p className="mt-2 text-[10.5px] text-[var(--text-faint)]">
+              Choose a platform to preview formatting. External publishing requires an authorized connection.
             </p>
           </Card>
 
@@ -373,8 +372,8 @@ export function Composer({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {selectedMedia ? (
-                <div className="flex w-full items-center gap-3 rounded-xl border border-[#e9e9f0] p-2">
-                  <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-[#f4f3f9]">
+                <div className="flex w-full items-center gap-3 rounded-xl border border-[var(--app-border)] p-2">
+                  <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-[var(--surface-hover)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={selectedMedia.thumb} alt="" className="h-full w-full object-cover" />
                     {selectedMedia.kind === "video" && (
@@ -385,14 +384,14 @@ export function Composer({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[12px] font-medium">{selectedMedia.name}</span>
-                    <span className="block text-[10.5px] uppercase tracking-wide text-[#858797]">{selectedMedia.kind}</span>
+                    <span className="block text-[10.5px] uppercase tracking-wide text-[var(--text-muted)]">{selectedMedia.kind}</span>
                   </span>
                   <button type="button" onClick={() => setMediaId("")} className="btn-ghost btn-sm" aria-label="Remove media">
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ) : (
-                <p className="rounded-xl border border-dashed border-[#dcdce7] p-4 text-center text-[12px] text-[#858797]">
+                <p className="rounded-xl border border-dashed border-[var(--app-border)] p-4 text-center text-[12px] text-[var(--text-muted)]">
                   No media selected. Text-only posts are supported, but images and video perform better.
                 </p>
               )}
@@ -401,7 +400,7 @@ export function Composer({
 
           <Card className="p-4 sm:p-5">
             <h2 className="text-[14px] font-semibold">Before you publish</h2>
-            <ul className="mt-2 space-y-1.5 text-[12px] text-[#5f6172]">
+            <ul className="mt-2 space-y-1.5 text-[12px] text-[var(--text-secondary)]">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 Required: title, caption, at least one platform and a schedule time.
@@ -414,7 +413,7 @@ export function Composer({
               </li>
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#a99bff]" />
-                Publishing is simulated in demo mode — VYRO never claims a live platform was contacted.
+                Automatic publishing is not enabled. Prepare your content here and publish manually on the platform.
               </li>
             </ul>
             {errors.length > 0 && (
@@ -425,11 +424,11 @@ export function Composer({
               </ul>
             )}
             <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" disabled={pending || !canEdit} onClick={() => submit("publish")} className="btn-secondary">
-                <Send className="h-3.5 w-3.5" /> {editing ? "Publish update" : "Publish now"}
+              <button type="button" disabled={pending || !canEdit} onClick={() => submit("draft")} className="btn-secondary" title="Direct publishing requires an external platform connection">
+                <Send className="h-3.5 w-3.5" /> Save for publishing
               </button>
               <button type="button" disabled={pending || !canEdit} onClick={() => submit("schedule")} className="btn-primary">
-                <CalendarClock className="h-3.5 w-3.5" /> {editing ? "Save schedule" : "Schedule post"}
+                <CalendarClock className="h-3.5 w-3.5" /> {editing ? "Update calendar" : "Add to calendar"}
               </button>
             </div>
           </Card>
@@ -437,11 +436,11 @@ export function Composer({
 
         <div className="space-y-4 xl:sticky xl:top-[84px] xl:self-start">
           <Card className="overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[#f0f0f5] px-4 py-3">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] px-4 py-3">
               <h2 className="text-[13.5px] font-semibold">Live preview</h2>
               <DemoBadge label="Not published" />
             </div>
-            <div className="flex gap-1 overflow-x-auto border-b border-[#f0f0f5] px-2 py-1.5">
+            <div className="flex gap-1 overflow-x-auto border-b border-[var(--app-border)] px-2 py-1.5">
               {PREVIEW_TABS.filter((platform) => accounts.some((account) => account.platform === platform)).map((platform) => (
                 <button
                   key={platform}
@@ -454,7 +453,7 @@ export function Composer({
                 </button>
               ))}
             </div>
-            <div className="bg-[#fafafc] p-3.5">
+            <div className="bg-[var(--surface-soft)] p-3.5">
               <PlatformPreview
                 platform={previewPlatform}
                 account={selectedAccount}
@@ -469,7 +468,7 @@ export function Composer({
             <h2 className="text-[13px] font-semibold">Post summary</h2>
             <dl className="mt-2 space-y-1.5 text-[12px]">
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#858797]">Platforms</dt>
+                <dt className="text-[var(--text-muted)]">Platforms</dt>
                 <dd className="flex items-center gap-1">
                   {platforms.map((platform) => (
                     <PlatformIcon key={platform} platform={platform} size="xs" />
@@ -477,27 +476,27 @@ export function Composer({
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#858797]">Campaign</dt>
+                <dt className="text-[var(--text-muted)]">Campaign</dt>
                 <dd className="max-w-[60%] truncate font-medium">
                   {campaigns.find((campaign) => campaign.id === campaignId)?.title ?? "None"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#858797]">Scheduled</dt>
+                <dt className="text-[var(--text-muted)]">Scheduled</dt>
                 <dd className="font-medium">
                   {scheduledAt ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" }).format(new Date(scheduledAt)) : "—"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#858797]">Caption length</dt>
+                <dt className="text-[var(--text-muted)]">Caption length</dt>
                 <dd className="font-medium">{formatNumber(caption.length)} characters</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#858797]">Media</dt>
+                <dt className="text-[var(--text-muted)]">Media</dt>
                 <dd className="max-w-[60%] truncate font-medium">{selectedMedia?.name ?? "Text only"}</dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#858797]">Created by role</dt>
+                <dt className="text-[var(--text-muted)]">Created by role</dt>
                 <dd className="font-medium capitalize">{role}</dd>
               </div>
             </dl>
@@ -541,11 +540,11 @@ function MediaPicker({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button type="button" className="absolute inset-0 bg-[#20212b]/45" aria-label="Close media picker" onClick={onClose} />
-      <div className="relative z-10 flex max-h-[82vh] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl border border-[#e9e9f0] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#f0f0f5] px-4 py-3">
+      <div className="relative z-10 flex max-h-[82vh] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl border border-[var(--app-border)] bg-[var(--surface)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--app-border)] px-4 py-3">
           <div>
             <h2 className="text-[14px] font-semibold">Content library</h2>
-            <p className="text-[11.5px] text-[#858797]">Choose an existing asset or upload a new file.</p>
+            <p className="text-[11.5px] text-[var(--text-muted)]">Choose an existing asset or upload a new file.</p>
           </div>
           <div className="flex items-center gap-1.5">
             <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={(event) => onUpload(event.target.files?.[0])} />
@@ -565,10 +564,10 @@ function MediaPicker({
               onClick={() => onSelect(asset.id)}
               className={cn(
                 "overflow-hidden rounded-xl border text-left transition",
-                selectedId === asset.id ? "border-[#635bdb] ring-2 ring-[#e0daff]" : "border-[#e9e9f0] hover:border-[#d9d6ea]",
+                selectedId === asset.id ? "border-[#635bdb] ring-2 ring-[var(--accent-border)]" : "border-[var(--app-border)] hover:border-[var(--app-border)]",
               )}
             >
-              <span className="relative block h-24 w-full bg-[#f4f3f9]">
+              <span className="relative block h-24 w-full bg-[var(--surface-hover)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={asset.thumb} alt="" className="h-full w-full object-cover" />
                 {asset.kind === "video" && (
@@ -581,8 +580,8 @@ function MediaPicker({
             </button>
           ))}
         </div>
-        <div className="flex items-center justify-between border-t border-[#f0f0f5] px-4 py-2.5">
-          <Link href="/library" className="text-[11.5px] font-medium text-[#635bdb] hover:underline">
+        <div className="flex items-center justify-between border-t border-[var(--app-border)] px-4 py-2.5">
+          <Link href="/library" className="text-[11.5px] font-medium text-[var(--accent-text)] hover:underline">
             Manage library →
           </Link>
           <button type="button" onClick={onClose} className="btn-secondary btn-sm">
@@ -611,7 +610,7 @@ function PlatformPreview({
   const name = account?.displayName ?? "Vyro Studio";
 
   const image = (
-    <span className="relative block w-full overflow-hidden bg-[#f4f3f9]">
+    <span className="relative block w-full overflow-hidden bg-[var(--surface-hover)]">
       {media ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -623,23 +622,23 @@ function PlatformPreview({
           )}
         </>
       ) : (
-        <span className="flex aspect-square w-full items-center justify-center text-[11px] text-[#a2a4b3]">No media</span>
+        <span className="flex aspect-square w-full items-center justify-center text-[11px] text-[var(--text-faint)]">No media</span>
       )}
     </span>
   );
 
   if (platform === "instagram") {
     return (
-      <div className="mx-auto w-full max-w-[320px] overflow-hidden rounded-xl border border-[#e9e9f0] bg-white">
+      <div className="mx-auto w-full max-w-[320px] overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--surface)]">
         <div className="flex items-center gap-2 px-2.5 py-2">
           <span className="h-6 w-6 rounded-full bg-gradient-to-br from-[#A99BFF] to-[#635BDB]" />
           <span className="text-[11.5px] font-semibold">{handle}</span>
-          <span className="ml-auto text-[#a2a4b3]">•••</span>
+          <span className="ml-auto text-[var(--text-faint)]">•••</span>
         </div>
         {image}
         <div className="px-2.5 py-2">
-          <p className="text-[12px] font-semibold text-[#20212b]">♡ &nbsp; ◯ &nbsp; ⇪</p>
-          <p className="mt-1 line-clamp-4 whitespace-pre-line text-[11px] leading-relaxed text-[#3f4150]">
+          <p className="text-[12px] font-semibold text-[var(--text-primary)]">♡ &nbsp; ◯ &nbsp; ⇪</p>
+          <p className="mt-1 line-clamp-4 whitespace-pre-line text-[11px] leading-relaxed text-[var(--text-primary)]">
             <span className="font-semibold">{handle}</span> {caption || "Your caption preview appears here."}
           </p>
         </div>
@@ -672,7 +671,7 @@ function PlatformPreview({
 
   if (platform === "youtube") {
     return (
-      <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-[#e9e9f0] bg-white">
+      <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--surface)]">
         <div className="relative">
           {media ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -686,8 +685,8 @@ function PlatformPreview({
           <span className="h-6 w-6 shrink-0 rounded-full bg-[#E0483C]" />
           <div className="min-w-0">
             <p className="line-clamp-2 text-[11.5px] font-semibold leading-snug">{title || "Your video title"}</p>
-            <p className="mt-0.5 text-[10px] text-[#858797]">{name} · Preview</p>
-            <p className="line-clamp-2 whitespace-pre-line text-[9.5px] text-[#858797]">{caption}</p>
+            <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">{name} · Preview</p>
+            <p className="line-clamp-2 whitespace-pre-line text-[9.5px] text-[var(--text-muted)]">{caption}</p>
           </div>
         </div>
       </div>
@@ -696,19 +695,19 @@ function PlatformPreview({
 
   if (platform === "linkedin") {
     return (
-      <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-[#e9e9f0] bg-white">
+      <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--surface)]">
         <div className="flex items-center gap-2 p-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0A66C2] text-[9px] font-semibold text-white">VS</span>
           <div>
             <p className="text-[11.5px] font-semibold">{name}</p>
-            <p className="text-[9.5px] text-[#858797]">1,204 followers · Just now</p>
+            <p className="text-[9.5px] text-[var(--text-muted)]">1,204 followers · Just now</p>
           </div>
         </div>
-        <p className="line-clamp-4 whitespace-pre-line px-2.5 pb-2 text-[11px] leading-relaxed text-[#3f4150]">
+        <p className="line-clamp-4 whitespace-pre-line px-2.5 pb-2 text-[11px] leading-relaxed text-[var(--text-primary)]">
           {caption || "Your LinkedIn post preview appears here."}
         </p>
         {image}
-        <div className="flex items-center gap-3 px-2.5 py-2 text-[10px] text-[#858797]">
+        <div className="flex items-center gap-3 px-2.5 py-2 text-[10px] text-[var(--text-muted)]">
           <span>👍 Like</span>
           <span>💬 Comment</span>
           <span>↗ Repost</span>
@@ -718,19 +717,19 @@ function PlatformPreview({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-[#e9e9f0] bg-white">
+    <div className="mx-auto w-full max-w-[340px] overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--surface)]">
       <div className="flex items-center gap-2 p-2.5">
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1877F2] text-[9px] font-semibold text-white">VS</span>
         <div>
           <p className="text-[11.5px] font-semibold">{name}</p>
-          <p className="text-[9.5px] text-[#858797]">Just now · 🌐</p>
+          <p className="text-[9.5px] text-[var(--text-muted)]">Just now · 🌐</p>
         </div>
       </div>
-      <p className="line-clamp-4 whitespace-pre-line px-2.5 pb-2 text-[11px] leading-relaxed text-[#3f4150]">
+      <p className="line-clamp-4 whitespace-pre-line px-2.5 pb-2 text-[11px] leading-relaxed text-[var(--text-primary)]">
         {caption || "Your Facebook post preview appears here."}
       </p>
       {image}
-      <div className="flex items-center gap-3 px-2.5 py-2 text-[10px] text-[#858797]">
+      <div className="flex items-center gap-3 px-2.5 py-2 text-[10px] text-[var(--text-muted)]">
         <span>👍 Like</span>
         <span>💬 Comment</span>
         <span>↗ Share</span>

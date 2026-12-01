@@ -13,7 +13,7 @@ export async function loginAction(email: string, password: string): Promise<Acti
   const normalized = email.trim().toLowerCase();
   // The sample workspace has publicly documented credentials.
   if (["alex@vyro.studio", "maya@vyro.studio", "jordan@vyro.studio", "priya@vyro.studio"].includes(normalized)) {
-    return { ok: false, error: "Sample demo credentials are disabled. Create your own account." };
+    return { ok: false, error: "Please sign in with your own account." };
   }
   if (!normalized || !password) return { ok: false, error: "Enter your email and password." };
 

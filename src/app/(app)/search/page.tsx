@@ -57,8 +57,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               const src = postMediaSrc(post);
               return (
                 <li key={post.id}>
-                  <Link href={`/studio?post=${post.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition hover:bg-[#fafafc]">
-                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[#f4f3f9]">
+                  <Link href={`/studio?post=${post.id}`} className="flex items-center gap-3 rounded-lg px-2 py-2.5 transition hover:bg-[var(--surface-hover)]">
+                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-[var(--surface-hover)]">
                       {src ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={post.mediaThumb ?? src} alt="" className="h-full w-full object-cover" />
@@ -66,7 +66,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12.5px] font-medium">{post.title}</span>
-                      <span className="flex items-center gap-1.5 text-[10.5px] text-[#858797]">
+                      <span className="flex items-center gap-1.5 text-[10.5px] text-[var(--text-muted)]">
                         <CalendarDays className="h-3 w-3" /> {formatDateTime(post.scheduledAt)}
                         {post.campaignTitle ? ` · ${post.campaignTitle}` : ""}
                       </span>
@@ -88,8 +88,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <CardHeader title="Media" subtitle={`${matchedMedia.length} matching assets`} action={<Link href="/library" className="btn-ghost btn-sm">Open library</Link>} />
           <div className="grid gap-2 p-3 sm:grid-cols-4">
             {matchedMedia.map((asset) => (
-              <Link key={asset.id} href="/library" className="overflow-hidden rounded-xl border border-[#e9e9f0] transition hover:border-[#d9d1ff]">
-                <span className="block aspect-[4/3] bg-[#f4f3f9]">
+              <Link key={asset.id} href="/library" className="overflow-hidden rounded-xl border border-[var(--app-border)] transition hover:border-[var(--accent-border)]">
+                <span className="block aspect-[4/3] bg-[var(--surface-hover)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={asset.thumbnailUrl ?? asset.url ?? `/api/media/${asset.id}`} alt={asset.name} className="h-full w-full object-cover" />
                 </span>
@@ -107,13 +107,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <ul className="divide-y divide-[#f4f4f8] p-2">
               {matchedCampaigns.map((campaign) => (
                 <li key={campaign.id}>
-                  <Link href={`/campaigns?campaign=${campaign.id}`} className="flex items-center gap-2 rounded-lg px-2 py-2 transition hover:bg-[#fafafc]">
+                  <Link href={`/campaigns?campaign=${campaign.id}`} className="flex items-center gap-2 rounded-lg px-2 py-2 transition hover:bg-[var(--surface-hover)]">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg" style={{ background: `${campaign.color}18`, color: campaign.color }}>
                       <Megaphone className="h-3.5 w-3.5" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-medium">{campaign.title}</span>
-                      <span className="block text-[10px] text-[#858797]">{campaign.objective} · {campaign.status}</span>
+                      <span className="block text-[10px] text-[var(--text-muted)]">{campaign.objective} · {campaign.status}</span>
                     </span>
                   </Link>
                 </li>
@@ -127,11 +127,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <ul className="divide-y divide-[#f4f4f8] p-2">
               {matchedThreads.map((thread) => (
                 <li key={thread.id}>
-                  <Link href="/inbox" className="flex items-center gap-2 rounded-lg px-2 py-2 transition hover:bg-[#fafafc]">
+                  <Link href="/inbox" className="flex items-center gap-2 rounded-lg px-2 py-2 transition hover:bg-[var(--surface-hover)]">
                     <Avatar name={thread.participantName} color={thread.avatarColor} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-medium">{thread.participantName}</span>
-                      <span className="block truncate text-[10px] text-[#858797]">{thread.preview}</span>
+                      <span className="block truncate text-[10px] text-[var(--text-muted)]">{thread.preview}</span>
                     </span>
                     <PlatformIcon platform={thread.platform} size="xs" />
                   </Link>
@@ -146,11 +146,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <ul className="divide-y divide-[#f4f4f8] p-2">
               {matchedMembers.map((member) => (
                 <li key={member.memberId}>
-                  <Link href="/settings?tab=team" className="flex items-center gap-2 rounded-lg px-2 py-2 transition hover:bg-[#fafafc]">
+                  <Link href="/settings?tab=team" className="flex items-center gap-2 rounded-lg px-2 py-2 transition hover:bg-[var(--surface-hover)]">
                     <Avatar name={member.name} color={member.avatarColor} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-medium">{member.name}</span>
-                      <span className="block truncate text-[10px] text-[#858797]">{member.email}</span>
+                      <span className="block truncate text-[10px] text-[var(--text-muted)]">{member.email}</span>
                     </span>
                     <Badge tone="violet" className="capitalize">{member.role}</Badge>
                   </Link>
@@ -161,7 +161,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#858797]">
+      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
         <FileText className="h-3.5 w-3.5" />
         <span>Search covers content, media names and tags, campaigns, conversations and team members.</span>
         <span className="ml-auto flex items-center gap-1">

@@ -226,7 +226,7 @@ export async function authorize(
   }
   const ctx = await getSession({ allowDemoFallback: true });
   if (ctx?.viaFallback) {
-    return { error: fail("Sign in to save changes. The public demo is read-only.") };
+    return { error: fail("Sign in to save changes to your own workspace.") };
   }
   if (!ctx) {
     return { error: fail("Your session expired. Please sign in again.") };

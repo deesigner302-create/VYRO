@@ -1,0 +1,9 @@
+{
+  "name": "VYRO — Social Workspace",
+  "short_name": "VYRO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0e1020",
+  "theme_color": "#635bdb",
+  "icons": [{ "src": "/brand/vyro-mark.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}

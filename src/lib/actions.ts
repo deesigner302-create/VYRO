@@ -18,6 +18,7 @@ import {
   reports,
   sessions,
   socialAccounts,
+  instagramCredentials,
   tasks,
   users,
   workspaces,
@@ -26,6 +27,7 @@ import type { CampaignStatus, MemberRole, Platform, PostStatus } from "@/db/sche
 import { authorize, done, fail, hashPassword, verifyPassword, type ActionResult } from "./auth";
 import { PLATFORMS } from "./constants";
 import { toISODate } from "./utils";
+import { refreshInstagramAccount } from "./instagram";
 
 function refresh() {
   revalidatePath("/", "layout");
@@ -76,6 +78,7 @@ type PostPayload = {
 export async function savePost(payload: PostPayload): Promise<ActionResult> {
   const auth = await authorize("editor", "create or edit content");
   if (auth.error) return auth.error;
+  if (payload.mode === "publish") return fail("Live publishing is not connected yet. Save a draft or add it to your content calendar.");
   const { ctx } = auth;
 
   const title = payload.title.trim();
@@ -188,11 +191,11 @@ export async function savePost(payload: PostPayload): Promise<ActionResult> {
     postId,
     actionLabel,
     payload.mode === "publish"
-      ? "Published in demo mode — no live platform API is connected to this workspace."
+      ? "Saved in workspace; no external publishing API is connected."
       : payload.mode === "schedule"
         ? status === "in_review"
           ? "Submitted for approval because this workspace requires review before publishing."
-          : "Scheduled in demo mode. Publishing is simulated until a real integration is connected."
+          : "Added to the content calendar. Automatic publishing is not enabled."
         : "Saved as a draft.",
     ctx.user.name,
   );
@@ -202,14 +205,14 @@ export async function savePost(payload: PostPayload): Promise<ActionResult> {
       ctx.workspace.id,
       ctx.user.name,
       payload.mode === "publish" ? "publish" : "schedule",
-      payload.mode === "publish" ? "Post published (demo mode)" : "Post scheduled (demo mode)",
+      payload.mode === "publish" ? "Content saved" : "Calendar updated",
       `“${title}” · ${platforms.map((p) => p).join(", ")}`,
     );
     await notify(
       ctx.workspace.id,
       payload.mode === "publish" ? "publish" : "schedule",
-      payload.mode === "publish" ? "Post published in demo mode" : "Post queued for publishing",
-      `“${title}” — ${payload.mode === "publish" ? "published" : "scheduled"} in the VYRO sample workspace.`,
+      payload.mode === "publish" ? "Content saved to workspace" : "Post queued for publishing",
+      `“${title}” — ${payload.mode === "publish" ? "saved" : "added to the calendar"} in VYRO.`,
       "/queue",
     );
   }
@@ -217,11 +220,11 @@ export async function savePost(payload: PostPayload): Promise<ActionResult> {
   refresh();
   return done(
     payload.mode === "publish"
-      ? "Published in demo mode. No live platform was contacted."
+      ? "Saved to workspace. No external platform was contacted."
       : payload.mode === "schedule"
         ? status === "in_review"
           ? "Submitted for approval. An admin or owner can approve it in the publishing queue."
-          : "Post scheduled. It will publish in demo mode."
+          : "Added to calendar. Automatic publishing is not yet configured."
         : "Draft saved.",
     postId,
   );
@@ -303,40 +306,10 @@ export async function duplicatePost(id: string): Promise<ActionResult> {
   return done("Post duplicated as a draft.", created.id);
 }
 
-export async function retryPublish(id: string): Promise<ActionResult> {
+export async function retryPublish(_id: string): Promise<ActionResult> {
   const auth = await authorize("editor", "retry publishing");
   if (auth.error) return auth.error;
-  const { ctx } = auth;
-  const rows = await db
-    .select()
-    .from(posts)
-    .where(and(eq(posts.workspaceId, ctx.workspace.id), eq(posts.id, id)))
-    .limit(1);
-  const post = rows[0];
-  if (!post) return fail("This post no longer exists.");
-
-  await db
-    .update(posts)
-    .set({
-      status: "published",
-      publishedAt: new Date(),
-      failureReason: null,
-      metrics: { reach: 0, impressions: 0, engagement: 0, clicks: 0 },
-      updatedAt: new Date(),
-    })
-    .where(eq(posts.id, id));
-
-  await logPostEvent(
-    ctx.workspace.id,
-    id,
-    "published",
-    "Retried in demo publishing mode. No live platform API was contacted.",
-    ctx.user.name,
-  );
-  await logActivity(ctx.workspace.id, ctx.user.name, "publish", "Post published (demo mode)", post.title);
-  await notify(ctx.workspace.id, "publish", "Retry succeeded in demo mode", `“${post.title}” is now marked as published.`, "/queue");
-  refresh();
-  return done("Retry completed in demo mode — no live platform was contacted.");
+  return fail("Live delivery is not configured. Your content remains in the workspace.");
 }
 
 export async function setPostStatus(id: string, status: PostStatus): Promise<ActionResult> {
@@ -391,60 +364,33 @@ export async function setPostStatus(id: string, status: PostStatus): Promise<Act
 export async function connectAccount(platform: string): Promise<ActionResult> {
   const auth = await authorize("admin", "connect social accounts");
   if (auth.error) return auth.error;
-  const { ctx } = auth;
   if (!isPlatform(platform)) return fail("Unknown platform.");
-
-  const existing = await db
-    .select()
-    .from(socialAccounts)
-    .where(and(eq(socialAccounts.workspaceId, ctx.workspace.id), eq(socialAccounts.platform, platform)))
-    .limit(1);
-
-  if (existing[0]) {
-    await db
-      .update(socialAccounts)
-      .set({
-        status: "demo",
-        isDemo: true,
-        lastSyncedAt: new Date(),
-        syncNote: "Reconnected in demo mode. Real OAuth credentials are not configured.",
-      })
-      .where(eq(socialAccounts.id, existing[0].id));
-  } else {
-    await db.insert(socialAccounts).values({
-      workspaceId: ctx.workspace.id,
-      platform,
-      handle: `@vyro-${platform}`,
-      displayName: "Vyro Studio",
-      followers: 0,
-      engagementRate: "0",
-      status: "demo",
-      isDemo: true,
-      permissions: ["Read account insights"],
-      lastSyncedAt: new Date(),
-      syncNote: "Demo connection created without OAuth. Metrics are sample data.",
-    });
-  }
-
-  await logActivity(ctx.workspace.id, ctx.user.name, "account", "Account connected (demo)", `${platform} · demo mode`);
-  await notify(ctx.workspace.id, "account", "Demo account connected", `${platform} is connected in demo mode only.`, "/accounts");
-  refresh();
-  return done(`${platform} connected in demo mode — no live OAuth exchange took place.`);
+  if (platform === "instagram") return fail("Connect Instagram using the official authorization button in Integrations.");
+  return fail("This integration is being prepared. No account has been connected.");
 }
 
 export async function disconnectAccount(id: string): Promise<ActionResult> {
   const auth = await authorize("admin", "disconnect social accounts");
   if (auth.error) return auth.error;
   const { ctx } = auth;
-  await db
-    .update(socialAccounts)
-    .set({
+  const rows = await db.select({ platform: socialAccounts.platform }).from(socialAccounts)
+    .where(and(eq(socialAccounts.workspaceId, ctx.workspace.id), eq(socialAccounts.id, id))).limit(1);
+  if (!rows[0]) return fail("Account not found.");
+  await db.transaction(async (tx) => {
+    if (rows[0].platform === "instagram") {
+      await tx.delete(instagramCredentials).where(and(
+        eq(instagramCredentials.workspaceId, ctx.workspace.id), eq(instagramCredentials.accountId, id),
+      ));
+    }
+    await tx.update(socialAccounts).set({
       status: "disconnected",
       lastSyncedAt: new Date(),
-      syncNote: "Disconnected. Reconnect in demo mode to restore sample insights.",
-    })
-    .where(and(eq(socialAccounts.workspaceId, ctx.workspace.id), eq(socialAccounts.id, id)));
-  await logActivity(ctx.workspace.id, ctx.user.name, "account", "Account disconnected", "Demo connection updated.");
+      syncNote: rows[0].platform === "instagram"
+        ? "Instagram access token removed. Reconnect using Meta OAuth to sync again."
+        : "Disconnected.",
+    }).where(and(eq(socialAccounts.workspaceId, ctx.workspace.id), eq(socialAccounts.id, id)));
+  });
+  await logActivity(ctx.workspace.id, ctx.user.name, "account", "Account disconnected", "Connection updated.");
   refresh();
   return done("Account disconnected.");
 }
@@ -460,10 +406,18 @@ export async function syncAccount(id: string): Promise<ActionResult> {
     .limit(1);
   if (!rows[0]) return fail("Account not found.");
   if (rows[0].status === "disconnected") return fail("Reconnect this account before syncing.");
-
+  if (rows[0].platform === "instagram" && !rows[0].isDemo) {
+    try {
+      const profile = await refreshInstagramAccount(ctx.workspace.id, id);
+      refresh();
+      return done(`Real Instagram account @${profile.username} synced.`);
+    } catch (error) {
+      return fail(error instanceof Error ? error.message.slice(0, 180) : "Instagram sync failed. Reconnect and retry.");
+    }
+  }
   await db.update(socialAccounts).set({ lastSyncedAt: new Date() }).where(eq(socialAccounts.id, id));
   refresh();
-  return done("Demo sync complete. Sample metrics refreshed.");
+  return done("Workspace record refreshed; external insights require a platform connection.");
 }
 
 /* ---------------------------------- Media --------------------------------- */
@@ -477,7 +431,7 @@ export async function uploadMedia(formData: FormData): Promise<ActionResult & { 
   const folderId = formData.get("folderId");
   const tagsRaw = String(formData.get("tags") ?? "");
   if (!(file instanceof File) || file.size === 0) return fail("Choose a file to upload.");
-  if (file.size > 6 * 1024 * 1024) return fail("Files must be 6 MB or smaller in this demo workspace.");
+  if (file.size > 6 * 1024 * 1024) return fail("Files must be 6 MB or smaller.");
   if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
     return fail("Only image and video files can be uploaded.");
   }
@@ -674,7 +628,7 @@ export async function replyToConversation(conversationId: string, body: string):
     .set({ preview: body.trim().slice(0, 120), unread: false, lastMessageAt: new Date() })
     .where(eq(conversations.id, conversationId));
   refresh();
-  return done("Reply saved to the conversation in demo mode — no message was sent to the platform.");
+  return done("Reply saved in VYRO only. No external message was sent.");
 }
 
 export async function markConversation(conversationId: string, patch: { unread?: boolean; archived?: boolean }): Promise<ActionResult> {
@@ -806,53 +760,10 @@ export async function saveWorkspace(input: {
 
 /* ---------------------------------- Team ---------------------------------- */
 
-export async function inviteMember(input: { name: string; email: string; role: MemberRole }): Promise<ActionResult> {
-  // The original invitation flow provisioned publicly-known `vyro-demo` passwords.
-  // Do not use that flow in a publicly accessible multi-user deployment.
-  if (process.env.VYRO_PUBLIC_PREVIEW !== "1") {
-    return fail("Team invitations are not available in this beta. Secure invite emails and password setup are required.");
-  }
+export async function inviteMember(_input: { name: string; email: string; role: MemberRole }): Promise<ActionResult> {
   const auth = await authorize("admin", "invite team members");
   if (auth.error) return auth.error;
-  const { ctx } = auth;
-  if (input.name.trim().length < 2) return fail("Add the person's name.");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) return fail("Enter a valid email address.");
-
-  const existing = await db.select().from(users).where(eq(users.email, input.email.trim().toLowerCase())).limit(1);
-  let userId = existing[0]?.id;
-  if (!userId) {
-    const initials = input.name
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase())
-      .join("");
-    const [created] = await db
-      .insert(users)
-      .values({
-        name: input.name.trim(),
-        email: input.email.trim().toLowerCase(),
-        passwordHash: hashPassword("vyro-demo"),
-        initials: initials || "VY",
-        avatarColor: "#8B5CF6",
-        jobTitle: "Invited teammate",
-      })
-      .returning({ id: users.id });
-    userId = created.id;
-  }
-
-  await db
-    .insert(members)
-    .values({ workspaceId: ctx.workspace.id, userId, role: input.role, status: "invited" })
-    .onConflictDoUpdate({
-      target: [members.workspaceId, members.userId],
-      set: { role: input.role, status: "invited" },
-    });
-
-  await logActivity(ctx.workspace.id, ctx.user.name, "team", "Team member invited", `${input.name} · ${input.role}`);
-  await notify(ctx.workspace.id, "team", "Invite sent", `${input.name} was invited as ${input.role} in demo mode.`, "/settings?tab=team");
-  refresh();
-  return done(`${input.name} invited as ${input.role}. Demo password is "vyro-demo".`);
+  return fail("Team invitations are not available until secure invite links and password setup are configured.");
 }
 
 export async function updateMemberRole(memberId: string, role: MemberRole): Promise<ActionResult> {
@@ -978,7 +889,7 @@ export async function generateReport(input: {
           ...row,
           label: row.label.charAt(0).toUpperCase() + row.label.slice(1),
         })),
-        notes: "Generated from stored VYRO sample analytics. Demo connections are not backed by live platform APIs.",
+        notes: "Generated from workspace records. External analytics require authorized API access.",
       },
     })
     .returning({ id: reports.id });
@@ -996,16 +907,10 @@ export async function deleteReport(id: string): Promise<ActionResult> {
   return done("Report deleted.");
 }
 
-export async function updateWorkspacePlan(plan: string): Promise<ActionResult> {
-  const auth = await authorize("owner", "change the subscription plan");
-  if (auth.error) return auth.error;
-  const { ctx } = auth;
-  const plans = ["Starter", "Studio", "Growth"];
-  if (!plans.includes(plan)) return fail("Unknown plan.");
-  await db.update(workspaces).set({ plan }).where(eq(workspaces.id, ctx.workspace.id));
-  await notify(ctx.workspace.id, "team", "Subscription plan updated", `Workspace plan changed to ${plan} (demo billing).`, "/settings?tab=billing");
-  refresh();
-  return done(`Plan changed to ${plan}. Billing is simulated in this demo workspace.`);
+export async function updateWorkspacePlan(_plan: string): Promise<ActionResult> {
+  // Deliberately disabled: a subscription can be activated only by a
+  // verified payment-provider webhook, never via an unauthenticated UI action.
+  return fail("Plan changes require a verified Paddle checkout. Open Settings → Billing.");
 }
 
 export async function changePassword(currentPassword: string, nextPassword: string): Promise<ActionResult> {

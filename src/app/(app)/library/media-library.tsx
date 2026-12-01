@@ -114,12 +114,12 @@ export function MediaLibrary({
         <div>
           <div className="mb-1.5 flex items-center gap-2">
             <DemoBadge label="Stored assets" />
-            <span className="text-[11.5px] text-[#858797]">
+            <span className="text-[11.5px] text-[var(--text-muted)]">
               {assets.length} assets · {formatBytes(totalSize)} · {uploadedCount} uploaded
             </span>
           </div>
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">Content library</h1>
-          <p className="mt-1 text-[13px] text-[#858797]">
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">
             Upload images and video, organise folders and reuse assets in the content studio. Files are stored in the
             workspace database and served through a private endpoint.
           </p>
@@ -137,20 +137,20 @@ export function MediaLibrary({
 
       <div className="grid gap-4 lg:grid-cols-[210px_1fr]">
         <Card className="h-fit p-2.5">
-          <p className="px-1.5 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-[#a2a4b3]">Folders</p>
+          <p className="px-1.5 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">Folders</p>
           <button
             type="button"
             onClick={() => setFolderId("all")}
             className={cn("nav-item w-full !py-1.5 text-[12px]", folderId === "all" && "nav-item-active")}
           >
-            All assets <span className="ml-auto text-[10px] text-[#a2a4b3]">{assets.length}</span>
+            All assets <span className="ml-auto text-[10px] text-[var(--text-faint)]">{assets.length}</span>
           </button>
           <button
             type="button"
             onClick={() => setFolderId("none")}
             className={cn("nav-item w-full !py-1.5 text-[12px]", folderId === "none" && "nav-item-active")}
           >
-            Unfiled <span className="ml-auto text-[10px] text-[#a2a4b3]">{assets.filter((asset) => !asset.folderId).length}</span>
+            Unfiled <span className="ml-auto text-[10px] text-[var(--text-faint)]">{assets.filter((asset) => !asset.folderId).length}</span>
           </button>
           {folders.map((folder) => (
             <button
@@ -160,13 +160,13 @@ export function MediaLibrary({
               className={cn("nav-item w-full !py-1.5 text-[12px]", folderId === folder.id && "nav-item-active")}
             >
               <span className="truncate">{folder.name}</span>
-              <span className="ml-auto text-[10px] text-[#a2a4b3]">{assets.filter((asset) => asset.folderId === folder.id).length}</span>
+              <span className="ml-auto text-[10px] text-[var(--text-faint)]">{assets.filter((asset) => asset.folderId === folder.id).length}</span>
             </button>
           ))}
-          <div className="mt-2 rounded-lg border border-[#e9e9f0] bg-[#fafafc] p-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#a2a4b3]">Tip</p>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-[#858797]">
-              Select an asset to preview, rename, move or delete it. Uploads are limited to 6 MB in the demo workspace.
+          <div className="mt-2 rounded-lg border border-[var(--app-border)] bg-[var(--surface-soft)] p-2">
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-faint)]">Tip</p>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+              Select an asset to preview, rename, move or delete it. Uploads are limited to 6 MB in the workspace.
             </p>
           </div>
         </Card>
@@ -174,10 +174,10 @@ export function MediaLibrary({
         <div className="space-y-3">
           <Card className="flex flex-wrap items-center gap-2 p-2.5">
             <div className="relative min-w-[150px] flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a2a4b3]" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
               <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search assets and tags…" className="input !py-1.5 !pl-8 text-[12px]" />
             </div>
-            <div className="flex rounded-lg border border-[#e9e9f0] p-0.5">
+            <div className="flex rounded-lg border border-[var(--app-border)] p-0.5">
               {(["all", "image", "video"] as const).map((option) => (
                 <button
                   key={option}
@@ -185,7 +185,7 @@ export function MediaLibrary({
                   onClick={() => setKind(option)}
                   className={cn(
                     "rounded-md px-2 py-1 text-[11.5px] font-medium capitalize transition",
-                    kind === option ? "bg-[#f1efff] text-[#544bbd]" : "text-[#5f6172] hover:bg-[#f7f7fa]",
+                    kind === option ? "bg-[var(--accent-soft)] text-[var(--accent-text)]" : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]",
                   )}
                 >
                   {option}
@@ -222,10 +222,10 @@ export function MediaLibrary({
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((asset) => (
                 <Card key={asset.id} className="card-hover overflow-hidden">
-                  <button type="button" onClick={() => setPreview(asset)} className="relative block aspect-[4/3] w-full bg-[#f4f3f9]">
+                  <button type="button" onClick={() => setPreview(asset)} className="relative block aspect-[4/3] w-full bg-[var(--surface-hover)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={asset.thumb} alt={asset.name} className="h-full w-full object-cover" />
-                    <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-white/90 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[#5f6172]">
+                    <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-[var(--surface)]/90 px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                       {asset.kind === "video" ? <Video className="h-3 w-3" /> : <ImageIcon className="h-3 w-3" />} {asset.kind}
                     </span>
                     {asset.kind === "video" && (
@@ -236,7 +236,7 @@ export function MediaLibrary({
                   </button>
                   <div className="p-2.5">
                     <p className="truncate text-[12px] font-medium" title={asset.name}>{asset.name}</p>
-                    <p className="text-[10.5px] text-[#a2a4b3]">
+                    <p className="text-[10.5px] text-[var(--text-faint)]">
                       {formatBytes(asset.sizeBytes)} · {formatDate(asset.createdAt, { month: "short", day: "numeric" })}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1">
@@ -244,7 +244,7 @@ export function MediaLibrary({
                         <Badge key={item} tone="violet">#{item}</Badge>
                       ))}
                     </div>
-                    <div className="mt-2 flex items-center gap-1 border-t border-[#f4f4f8] pt-2">
+                    <div className="mt-2 flex items-center gap-1 border-t border-[var(--app-border)] pt-2">
                       <select
                         aria-label={`Move ${asset.name}`}
                         value={asset.folderId ?? ""}
@@ -283,17 +283,17 @@ export function MediaLibrary({
       {preview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <button type="button" aria-label="Close preview" onClick={() => setPreview(null)} className="absolute inset-0 bg-[#20212b]/50" />
-          <div className="relative z-10 max-h-[88vh] w-full max-w-[720px] overflow-y-auto rounded-2xl border border-[#e9e9f0] bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#f0f0f5] p-3.5">
+          <div className="relative z-10 max-h-[88vh] w-full max-w-[720px] overflow-y-auto rounded-2xl border border-[var(--app-border)] bg-[var(--surface)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--app-border)] p-3.5">
               <div>
                 <p className="text-[13px] font-semibold">{preview.name}</p>
-                <p className="text-[10.5px] text-[#858797]">{preview.credit ?? "Workspace asset"}</p>
+                <p className="text-[10.5px] text-[var(--text-muted)]">{preview.credit ?? "Workspace asset"}</p>
               </div>
               <button type="button" onClick={() => setPreview(null)} className="btn-ghost btn-sm" aria-label="Close">
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="bg-[#fafafc] p-3">
+            <div className="bg-[var(--surface-soft)] p-3">
               {preview.kind === "video" ? (
                 <video src={preview.src} controls poster={preview.thumb} className="max-h-[420px] w-full rounded-xl bg-black" />
               ) : (
@@ -314,7 +314,7 @@ export function MediaLibrary({
       {renaming && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <button type="button" aria-label="Close rename" onClick={() => setRenaming(null)} className="absolute inset-0 bg-[#20212b]/45" />
-          <div className="relative z-10 w-full max-w-[380px] rounded-2xl border border-[#e9e9f0] bg-white p-4 shadow-2xl">
+          <div className="relative z-10 w-full max-w-[380px] rounded-2xl border border-[var(--app-border)] bg-[var(--surface)] p-4 shadow-2xl">
             <h2 className="text-[14px] font-semibold">Rename asset</h2>
             <input value={newName} onChange={(event) => setNewName(event.target.value)} className="input mt-3" aria-label="Asset name" />
             <div className="mt-3 flex justify-end gap-2">
@@ -328,7 +328,7 @@ export function MediaLibrary({
       {folderModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <button type="button" aria-label="Close folder dialog" onClick={() => setFolderModal(false)} className="absolute inset-0 bg-[#20212b]/45" />
-          <div className="relative z-10 w-full max-w-[380px] rounded-2xl border border-[#e9e9f0] bg-white p-4 shadow-2xl">
+          <div className="relative z-10 w-full max-w-[380px] rounded-2xl border border-[var(--app-border)] bg-[var(--surface)] p-4 shadow-2xl">
             <h2 className="text-[14px] font-semibold">Create folder</h2>
             <input value={folderName} onChange={(event) => setFolderName(event.target.value)} placeholder="e.g. Launch assets" className="input mt-3" aria-label="Folder name" />
             <div className="mt-3 flex justify-end gap-2">

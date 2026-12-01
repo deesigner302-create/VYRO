@@ -129,6 +129,17 @@ export const socialAccounts = pgTable(
   (t) => [index("social_accounts_workspace_idx").on(t.workspaceId)],
 );
 
+// Real Instagram access tokens are stored only in this server-only table,
+// encrypted with VYRO_TOKEN_ENCRYPTION_KEY (never sent to client components).
+export const instagramCredentials = pgTable("instagram_credentials", {
+  accountId: uuid("account_id").primaryKey().references(() => socialAccounts.id, { onDelete: "cascade" }),
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  instagramUserId: text("instagram_user_id").notNull(),
+  encryptedToken: text("encrypted_token").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const mediaFolders = pgTable("media_folders", {
   id: uuid("id").primaryKey().defaultRandom(),
   workspaceId: uuid("workspace_id")
@@ -377,4 +388,37 @@ export const reports = pgTable("reports", {
     }>()
     .notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Billing data is written only after a Paddle-signed webhook is verified.
+// Never treat a checkout redirect or a client-supplied plan as payment confirmation.
+export const billingCheckoutIntents = pgTable("billing_checkout_intents", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  requestedBy: uuid("requested_by").references(() => users.id, { onDelete: "set null" }),
+  plan: text("plan").notNull(),
+  priceId: text("price_id").notNull(),
+  transactionId: text("transaction_id").unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("billing_intents_workspace_idx").on(t.workspaceId)]);
+
+export const billingSubscriptions = pgTable("billing_subscriptions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  paddleSubscriptionId: text("paddle_subscription_id").notNull().unique(),
+  paddleCustomerId: text("paddle_customer_id").notNull(),
+  plan: text("plan").notNull(),
+  priceId: text("price_id").notNull(),
+  status: text("status").notNull(),
+  periodEnd: timestamp("period_end", { withTimezone: true }),
+  eventOccurredAt: timestamp("event_occurred_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("billing_subscriptions_workspace_idx").on(t.workspaceId)]);
+
+export const billingWebhookEvents = pgTable("billing_webhook_events", {
+  eventId: text("event_id").primaryKey(),
+  eventType: text("event_type").notNull(),
+  occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+  processedAt: timestamp("processed_at", { withTimezone: true }).notNull().defaultNow(),
 });

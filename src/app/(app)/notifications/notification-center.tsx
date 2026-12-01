@@ -51,8 +51,8 @@ export function NotificationCenter({ notifications }: { notifications: Notificat
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#f0f0f5] p-2.5">
-        <div className="flex rounded-lg border border-[#e9e9f0] p-0.5">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--app-border)] p-2.5">
+        <div className="flex rounded-lg border border-[var(--app-border)] p-0.5">
           {(["all", "unread", "read"] as const).map((option) => (
             <button
               key={option}
@@ -60,15 +60,15 @@ export function NotificationCenter({ notifications }: { notifications: Notificat
               onClick={() => setFilter(option)}
               className={cn(
                 "rounded-md px-2.5 py-1 text-[11.5px] font-medium capitalize transition",
-                filter === option ? "bg-[#f1efff] text-[#544bbd]" : "text-[#5f6172] hover:bg-[#f7f7fa]",
+                filter === option ? "bg-[var(--accent-soft)] text-[var(--accent-text)]" : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]",
               )}
             >
               {option}
-              {option === "unread" && unread > 0 && <span className="ml-1 text-[10px] text-[#635bdb]">{unread}</span>}
+              {option === "unread" && unread > 0 && <span className="ml-1 text-[10px] text-[var(--accent-text)]">{unread}</span>}
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-[#858797]">{filtered.length} notifications</span>
+        <span className="text-[11px] text-[var(--text-muted)]">{filtered.length} notifications</span>
         <div className="ml-auto flex items-center gap-2">
           <Link href="/settings?tab=notifications" className="btn-ghost btn-sm">Preferences</Link>
           <button type="button" className="btn-secondary btn-sm" disabled={pending || unread === 0} onClick={() => run(markAllNotificationsRead)}>
@@ -83,7 +83,7 @@ export function NotificationCenter({ notifications }: { notifications: Notificat
           {filtered.map((notification) => {
             const Icon = ICONS[notification.type] ?? CalendarClock;
             return (
-              <li key={notification.id} className={cn("flex items-start gap-3 px-3.5 py-3", !notification.read && "bg-[#faf9ff]")}>
+              <li key={notification.id} className={cn("flex items-start gap-3 px-3.5 py-3", !notification.read && "bg-[var(--accent-soft)]")}>
                 <span
                   className={cn(
                     "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
@@ -91,21 +91,21 @@ export function NotificationCenter({ notifications }: { notifications: Notificat
                       ? "border-rose-200 bg-rose-50 text-rose-600"
                       : notification.type === "publish"
                         ? "border-emerald-200 bg-emerald-50 text-emerald-600"
-                        : "border-[#e9e9f0] bg-[#fafafc] text-[#6a5fe0]",
+                        : "border-[var(--app-border)] bg-[var(--surface-soft)] text-[var(--accent-text)]",
                   )}
                 >
                   <Icon className="h-3.5 w-3.5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="text-[12.5px] font-semibold text-[#20212b]">{notification.title}</p>
+                    <p className="text-[12.5px] font-semibold text-[var(--text-primary)]">{notification.title}</p>
                     {!notification.read && <span className="h-1.5 w-1.5 rounded-full bg-[#635bdb]" />}
                   </div>
-                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#858797]">{notification.body}</p>
-                  <div className="mt-1 flex items-center gap-2 text-[10.5px] text-[#a2a4b3]">
+                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--text-muted)]">{notification.body}</p>
+                  <div className="mt-1 flex items-center gap-2 text-[10.5px] text-[var(--text-faint)]">
                     <span>{relativeTime(notification.createdAt)}</span>
                     {notification.href && (
-                      <Link href={notification.href} className="font-medium text-[#635bdb] hover:underline">
+                      <Link href={notification.href} className="font-medium text-[var(--accent-text)] hover:underline">
                         Open
                       </Link>
                     )}

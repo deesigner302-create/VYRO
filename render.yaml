@@ -18,3 +18,23 @@ services:
         value: "1"
       - key: NODE_VERSION
         value: "22.16.0"
+      - key: INSTAGRAM_CLIENT_ID
+        sync: false
+      - key: INSTAGRAM_CLIENT_SECRET
+        sync: false
+      - key: INSTAGRAM_REDIRECT_URI
+        value: "https://vyro-6he4.onrender.com/api/integrations/instagram/callback"
+      - key: VYRO_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: PADDLE_ENVIRONMENT
+        value: "sandbox"
+      - key: PADDLE_API_KEY
+        sync: false
+      - key: PADDLE_PRICE_ID_PRO
+        sync: false
+      - key: PADDLE_PRICE_ID_AGENCY
+        sync: false
+      - key: PADDLE_WEBHOOK_SECRET
+        sync: false
+      - key: NEXT_PUBLIC_PADDLE_CLIENT_TOKEN
+        sync: false

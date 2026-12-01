@@ -106,11 +106,11 @@ export function QueueBoard({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="mb-1.5 flex items-center gap-2">
-            <DemoBadge label="Demo publishing" />
-            <span className="text-[11.5px] text-[#858797]">Publishing is simulated; nothing is sent to a live platform.</span>
+            <DemoBadge label="Publishing setup" />
+            <span className="text-[11.5px] text-[var(--text-muted)]">Posts in the queue stay in your workspace until a supported publishing integration is enabled.</span>
           </div>
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">Publishing queue</h1>
-          <p className="mt-1 text-[13px] text-[#858797]">
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">
             Review, reschedule, duplicate and retry content. Every state change is stored with a timestamp in the
             publishing history.
           </p>
@@ -135,11 +135,11 @@ export function QueueBoard({
           { label: "Total", value: posts.length, tone: "neutral" as const, icon: RefreshCw },
         ].map((stat) => (
           <Card key={stat.label} className="flex items-center gap-2.5 p-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e9e9f0] bg-[#fafafc] text-[#858797]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--app-border)] bg-[var(--surface-soft)] text-[var(--text-muted)]">
               <stat.icon className="h-3.5 w-3.5" />
             </span>
             <div>
-              <p className="text-[10.5px] uppercase tracking-wide text-[#a2a4b3]">{stat.label}</p>
+              <p className="text-[10.5px] uppercase tracking-wide text-[var(--text-faint)]">{stat.label}</p>
               <p className="text-[16px] font-semibold leading-tight">{stat.value}</p>
             </div>
           </Card>
@@ -149,7 +149,7 @@ export function QueueBoard({
       {(counts.failed ?? 0) > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-[12px] text-rose-700">
           <TriangleAlert className="h-3.5 w-3.5" />
-          {counts.failed} post failed in demo mode. Retry to mark it published — no live platform will be contacted.
+          {counts.failed} post failed in local mode. Review the post details. External delivery is not configured.
           <button type="button" onClick={() => setTab("failed")} className="ml-auto font-semibold underline-offset-2 hover:underline">
             Open failed posts
           </button>
@@ -157,8 +157,8 @@ export function QueueBoard({
       )}
 
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#f0f0f5] p-2.5">
-          <div className="flex flex-wrap gap-0.5 rounded-lg border border-[#e9e9f0] p-0.5">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--app-border)] p-2.5">
+          <div className="flex flex-wrap gap-0.5 rounded-lg border border-[var(--app-border)] p-0.5">
             {TABS.map((item) => (
               <button
                 key={item.key}
@@ -166,16 +166,16 @@ export function QueueBoard({
                 onClick={() => setTab(item.key)}
                 className={cn(
                   "rounded-md px-2 py-1.5 text-[11.5px] font-medium transition",
-                  tab === item.key ? "bg-[#f1efff] text-[#544bbd]" : "text-[#5f6172] hover:bg-[#f7f7fa]",
+                  tab === item.key ? "bg-[var(--accent-soft)] text-[var(--accent-text)]" : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]",
                 )}
               >
                 {item.label}
-                <span className="ml-1 text-[10px] text-[#a2a4b3]">{counts[item.key] ?? 0}</span>
+                <span className="ml-1 text-[10px] text-[var(--text-faint)]">{counts[item.key] ?? 0}</span>
               </button>
             ))}
           </div>
           <div className="relative ml-auto min-w-[150px] flex-1 sm:max-w-[220px]">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#a2a4b3]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-faint)]" />
             <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search the queue…" className="input !py-1.5 !pl-8 text-[12px]" />
           </div>
           <select value={platform} onChange={(event) => setPlatform(event.target.value as Platform | "all")} className="input !w-auto !py-1.5 text-[12px]">
@@ -207,10 +207,10 @@ export function QueueBoard({
                 {filtered.map((post) => {
                   const postEvents = events.filter((event) => event.postId === post.id);
                   return (
-                    <tr key={post.id} className="transition hover:bg-[#fbfbfd]">
+                    <tr key={post.id} className="transition hover:bg-[var(--surface-hover)]">
                       <td className="px-4 py-2.5">
                         <button type="button" onClick={() => setDetail(post)} className="flex items-center gap-2.5 text-left">
-                          <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-[#e9e9f0] bg-[#f4f3f9]">
+                          <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-[var(--app-border)] bg-[var(--surface-hover)]">
                             {post.mediaThumb ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={post.mediaThumb} alt="" className="h-full w-full object-cover" />
@@ -223,7 +223,7 @@ export function QueueBoard({
                           </span>
                           <span className="min-w-0">
                             <span className="block max-w-[260px] truncate text-[12px] font-medium">{post.title}</span>
-                            <span className="block text-[10px] text-[#a2a4b3]">
+                            <span className="block text-[10px] text-[var(--text-faint)]">
                               {post.campaignTitle ?? "No campaign"} · {post.authorName ?? "—"}
                             </span>
                           </span>
@@ -242,21 +242,21 @@ export function QueueBoard({
                         {post.scheduledAt ? (
                           <>
                             <span className="block">{formatDate(post.scheduledAt, { month: "short", day: "numeric" })}</span>
-                            <span className="block text-[10px] text-[#a2a4b3]">{formatTime(post.scheduledAt)}</span>
+                            <span className="block text-[10px] text-[var(--text-faint)]">{formatTime(post.scheduledAt)}</span>
                           </>
                         ) : (
-                          <span className="text-[#a2a4b3]">Unscheduled</span>
+                          <span className="text-[var(--text-faint)]">Unscheduled</span>
                         )}
                       </td>
                       <td className="px-4 py-2.5"><StatusBadge status={post.status} /></td>
-                      <td className="px-4 py-2.5 text-[10.5px] text-[#858797]">
+                      <td className="px-4 py-2.5 text-[10.5px] text-[var(--text-muted)]">
                         {postEvents[0] ? (
                           <>
                             <span className="block capitalize">{postEvents[0].action.replace("_", " ")}</span>
-                            <span className="block text-[#a2a4b3]">{relativeTime(postEvents[0].createdAt)}</span>
+                            <span className="block text-[var(--text-faint)]">{relativeTime(postEvents[0].createdAt)}</span>
                           </>
                         ) : (
-                          <span className="text-[#a2a4b3]">No events yet</span>
+                          <span className="text-[var(--text-faint)]">No events yet</span>
                         )}
                       </td>
                       <td className="px-4 py-2.5">
@@ -268,7 +268,7 @@ export function QueueBoard({
                             <Pencil className="h-3.5 w-3.5" />
                           </Link>
                           {post.status === "failed" && canEdit && (
-                            <button type="button" disabled={pending} onClick={() => run(() => retryPublish(post.id))} className="btn-secondary btn-sm !px-2" title="Retry publishing in demo mode">
+                            <button type="button" disabled={pending} onClick={() => run(() => retryPublish(post.id))} className="btn-secondary btn-sm !px-2" title="Retry publishing in local mode">
                               {pending ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />} Retry
                             </button>
                           )}
@@ -296,17 +296,17 @@ export function QueueBoard({
       {detail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <button type="button" aria-label="Close preview" onClick={() => setDetail(null)} className="absolute inset-0 bg-[#20212b]/45" />
-          <div className="relative z-10 max-h-[88vh] w-full max-w-[560px] overflow-y-auto rounded-2xl border border-[#e9e9f0] bg-white shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#f0f0f5] p-4">
+          <div className="relative z-10 max-h-[88vh] w-full max-w-[560px] overflow-y-auto rounded-2xl border border-[var(--app-border)] bg-[var(--surface)] shadow-2xl">
+            <div className="flex items-start justify-between border-b border-[var(--app-border)] p-4">
               <div>
-                <p className="text-[10.5px] uppercase tracking-[0.08em] text-[#a2a4b3]">Content preview</p>
+                <p className="text-[10.5px] uppercase tracking-[0.08em] text-[var(--text-faint)]">Content preview</p>
                 <h2 className="mt-0.5 text-[15px] font-semibold">{detail.title}</h2>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <StatusBadge status={detail.status} />
                   {detail.platforms.map((item) => (
                     <PlatformIcon key={item} platform={item} size="xs" />
                   ))}
-                  <Badge>Demo</Badge>
+                  <Badge>Workspace only</Badge>
                 </div>
               </div>
               <button type="button" onClick={() => setDetail(null)} className="btn-ghost btn-sm" aria-label="Close">
@@ -315,13 +315,13 @@ export function QueueBoard({
             </div>
             <div className="space-y-3 p-4">
               {detail.mediaSrc && (
-                <div className="overflow-hidden rounded-xl border border-[#e9e9f0]">
+                <div className="overflow-hidden rounded-xl border border-[var(--app-border)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={detail.mediaThumb ?? detail.mediaSrc} alt="" className="max-h-[220px] w-full object-cover" />
                 </div>
               )}
-              <p className="whitespace-pre-line rounded-xl bg-[#fafafc] p-3 text-[12px] leading-relaxed text-[#3f4150]">{detail.caption}</p>
-              <p className="text-[11px] text-[#6a5fe0]">{detail.hashtags.join(" ")}</p>
+              <p className="whitespace-pre-line rounded-xl bg-[var(--surface-soft)] p-3 text-[12px] leading-relaxed text-[var(--text-primary)]">{detail.caption}</p>
+              <p className="text-[11px] text-[var(--accent-text)]">{detail.hashtags.join(" ")}</p>
               {detail.metrics && (
                 <div className="grid grid-cols-4 gap-2">
                   {[
@@ -330,8 +330,8 @@ export function QueueBoard({
                     { label: "Eng.", value: detail.metrics.engagement },
                     { label: "Clicks", value: detail.metrics.clicks },
                   ].map((metric) => (
-                    <div key={metric.label} className="rounded-lg border border-[#e9e9f0] p-2">
-                      <p className="text-[9.5px] uppercase tracking-wide text-[#a2a4b3]">{metric.label}</p>
+                    <div key={metric.label} className="rounded-lg border border-[var(--app-border)] p-2">
+                      <p className="text-[9.5px] uppercase tracking-wide text-[var(--text-faint)]">{metric.label}</p>
                       <p className="text-[12px] font-semibold">{formatNumber(metric.value)}</p>
                     </div>
                   ))}
@@ -347,22 +347,22 @@ export function QueueBoard({
                     .filter((event) => event.postId === detail.id)
                     .slice(0, 6)
                     .map((event) => (
-                      <li key={event.id} className="flex items-start gap-2 rounded-lg border border-[#e9e9f0] p-2 text-[11px]">
+                      <li key={event.id} className="flex items-start gap-2 rounded-lg border border-[var(--app-border)] p-2 text-[11px]">
                         <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#a99bff]" />
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium capitalize">{event.action.replace("_", " ")}</span>
-                          <span className="block text-[#858797]">{event.message}</span>
+                          <span className="block text-[var(--text-muted)]">{event.message}</span>
                         </span>
-                        <span className="shrink-0 text-[10px] text-[#a2a4b3]">{relativeTime(event.createdAt)}</span>
+                        <span className="shrink-0 text-[10px] text-[var(--text-faint)]">{relativeTime(event.createdAt)}</span>
                       </li>
                     ))}
                   {events.filter((event) => event.postId === detail.id).length === 0 && (
-                    <li className="text-[11px] text-[#a2a4b3]">No publishing events recorded yet.</li>
+                    <li className="text-[11px] text-[var(--text-faint)]">No publishing events recorded yet.</li>
                   )}
                 </ul>
               </div>
               {rescheduleTarget?.id === detail.id && (
-                <div className="rounded-xl border border-[#e0daff] bg-[#faf9ff] p-3">
+                <div className="rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] p-3">
                   <label className="label" htmlFor="queue-reschedule">New publish time</label>
                   <input id="queue-reschedule" type="datetime-local" value={newTime} onChange={(event) => setNewTime(event.target.value)} className="input" />
                   <div className="mt-2 flex gap-2">
@@ -381,7 +381,7 @@ export function QueueBoard({
                 </div>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-2 border-t border-[#f0f0f5] p-3">
+            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--app-border)] p-3">
               <Link href={`/studio?post=${detail.id}`} className="btn-secondary btn-sm">
                 <Pencil className="h-3.5 w-3.5" /> Edit
               </Link>

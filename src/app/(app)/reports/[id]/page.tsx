@@ -42,22 +42,22 @@ export default async function ReportDetailPage({
       </div>
 
       <div className="card overflow-hidden">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#f0f0f5] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--app-border)] p-5">
           <div className="flex items-start gap-3">
             <span className="vyro-mark flex h-10 w-10 items-center justify-center rounded-xl text-[17px] font-bold text-white">V</span>
             <div>
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#a2a4b3]">VYRO performance report</p>
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[var(--text-faint)]">VYRO performance report</p>
               <h1 className="text-[20px] font-semibold tracking-[-0.02em]">{report.name}</h1>
-              <p className="mt-0.5 text-[11.5px] text-[#858797]">
+              <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
                 {formatDate(report.periodStart)} – {formatDate(report.periodEnd)} · {session.workspace.name}
               </p>
             </div>
           </div>
-          <div className="text-right text-[10.5px] text-[#858797]">
+          <div className="text-right text-[10.5px] text-[var(--text-muted)]">
             <p>Prepared by {report.createdByName}</p>
             <p>Generated {formatDate(report.createdAt)}</p>
-            <p className="mt-1 inline-flex items-center gap-1 rounded-md border border-[#e0daff] bg-[#f4f2ff] px-1.5 py-0.5 font-semibold text-[#6a5fe0]">
-              <FileText className="h-2.5 w-2.5" /> Demo sample data
+            <p className="mt-1 inline-flex items-center gap-1 rounded-md border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 font-semibold text-[var(--accent-text)]">
+              <FileText className="h-2.5 w-2.5" /> Workspace data
             </p>
           </div>
         </div>
@@ -70,13 +70,13 @@ export default async function ReportDetailPage({
             { label: "New followers", value: formatNumber(totals.followers ?? 0) },
           ].map((metric) => (
             <div key={metric.label} className="p-4">
-              <p className="text-[10px] uppercase tracking-wide text-[#a2a4b3]">{metric.label}</p>
+              <p className="text-[10px] uppercase tracking-wide text-[var(--text-faint)]">{metric.label}</p>
               <p className="mt-1 text-[18px] font-semibold tracking-[-0.02em]">{metric.value}</p>
             </div>
           ))}
         </div>
 
-        <div className="border-t border-[#f0f0f5] p-5">
+        <div className="border-t border-[var(--app-border)] p-5">
           <h2 className="text-[13px] font-semibold">Platform breakdown</h2>
           <table className="mt-2 w-full text-left">
             <thead className="table-head">
@@ -109,16 +109,16 @@ export default async function ReportDetailPage({
           </table>
         </div>
 
-        <div className="border-t border-[#f0f0f5] p-5">
+        <div className="border-t border-[var(--app-border)] p-5">
           <h2 className="text-[13px] font-semibold">Reach share</h2>
           <div className="mt-2 space-y-2">
             {rows.map((row) => (
               <div key={row.label}>
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-[#5f6172]">{row.label}</span>
+                  <span className="text-[var(--text-secondary)]">{row.label}</span>
                   <span className="font-medium">{formatNumber(row.reach)}</span>
                 </div>
-                <div className="mt-0.5 h-2 w-full overflow-hidden rounded-full bg-[#f0f0f6]">
+                <div className="mt-0.5 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-hover)]">
                   <div className="h-full rounded-full bg-[#635bdb]" style={{ width: `${(row.reach / maxReach) * 100}%` }} />
                 </div>
               </div>
@@ -126,7 +126,7 @@ export default async function ReportDetailPage({
           </div>
         </div>
 
-        <div className="border-t border-[#f0f0f5] bg-[#fbfbfd] p-5 text-[10.5px] leading-relaxed text-[#858797]">
+        <div className="border-t border-[var(--app-border)] bg-[var(--surface-soft)] p-5 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
           {snapshot.notes} Metrics selected: {report.metrics.join(", ")}. Accounts: {report.platforms.join(", ") || "all"}.{" "}
           {query.print ? "Use your browser print dialog to save this view as a PDF." : ""}
         </div>

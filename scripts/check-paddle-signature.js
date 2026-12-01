@@ -1,0 +1,22 @@
+/* Run with `node scripts/check-paddle-signature.js`; requires TypeScript in your Node environment. */
+const fs = require('node:fs');
+const crypto = require('node:crypto');
+const Module = require('node:module');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const ts = require('typescript');
+const source = fs.readFileSync(path.join(__dirname,'../src/lib/paddle.ts'), 'utf8');
+const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop:true, target:ts.ScriptTarget.ES2022 } }).outputText;
+const m = new Module(path.join(__dirname,'check-paddle-test-module.js'),module);
+m.filename = path.join(__dirname,'check-paddle-test-module.js'); m.paths = module.paths; m._compile(js,m.filename);
+const verify = m.exports.validPaddleSignature;
+const secret = 'test-paddle-webhook-secret';
+const payload = JSON.stringify({event_id:'evt_test',event_type:'subscription.activated'});
+const tsNow = String(Math.floor(Date.now()/1000));
+const mac = crypto.createHmac('sha256',secret).update(`${tsNow}:${payload}`).digest('hex');
+assert.equal(verify(payload,`ts=${tsNow};h1=${mac}`,secret),true);
+assert.equal(verify(payload+'tamper',`ts=${tsNow};h1=${mac}`,secret),false);
+assert.equal(verify(payload,`ts=${tsNow};h1=${mac}`,'wrong-secret'),false);
+assert.equal(verify(payload,`ts=${Math.floor(Date.now()/1000)-600};h1=${mac}`,secret),false);
+assert.equal(verify(payload,`ts=${tsNow};h1=xyz`,secret),false);
+console.log('Paddle signature validation: 5 assertions PASS');

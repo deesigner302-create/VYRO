@@ -8,7 +8,7 @@ const FAQS = [
   {
     question: "Is any content published to a real social platform?",
     answer:
-      "No. The workspace runs in demo publishing mode because no platform OAuth credentials are configured. Every publish action is stored locally and labelled in the queue, notifications and post history.",
+      "Not yet. VYRO stores your content in the workspace. External publishing requires the appropriate social platform API integration and permissions.",
   },
   {
     question: "How do approvals work?",
@@ -18,12 +18,12 @@ const FAQS = [
   {
     question: "Who can connect integrations or manage the team?",
     answer:
-      "Owners and admins can connect demo accounts, update workspace settings and invite team members. Owners alone can change roles, remove members or delete campaigns. Editors manage content, media, campaigns and inbox replies. Viewers are read-only.",
+      "Owners and admins can connect accounts, update workspace settings and invite team members. Owners alone can change roles, remove members or delete campaigns. Editors manage content, media, campaigns and inbox replies. Viewers are read-only.",
   },
   {
     question: "Where are uploaded files stored?",
     answer:
-      "Uploaded images and video are stored in the workspace database and served through a private media endpoint. Files are limited to 6 MB per upload in this demo environment.",
+      "Uploaded images and video are stored in the workspace database and served through a private media endpoint. Files are limited to 6 MB per upload in this workspace.",
   },
   {
     question: "Can I export reports?",
@@ -41,12 +41,12 @@ export default function HelpPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow={<div className="mb-2"><DemoBadge label="Demo workspace" /></div>}
+        eyebrow={<div className="mb-2"><DemoBadge label="Workspace" /></div>}
         title="Help & support"
         description="Everything you need to move through the VYRO workflow — from first draft to exported report."
         actions={
-          <a href="mailto:support@vyro.studio" className="btn-primary btn-sm">
-            <Mail className="h-3.5 w-3.5" /> Contact support
+          <a href="/settings" className="btn-primary btn-sm">
+            <Mail className="h-3.5 w-3.5" /> Workspace settings
           </a>
         }
       />
@@ -55,16 +55,16 @@ export default function HelpPage() {
         {[
           { icon: Compass, title: "Guided workflow", body: "Dashboard → studio → calendar → queue → reports.", href: "/overview", cta: "Start at overview" },
           { icon: BookOpen, title: "Content library", body: "Upload and organise media, then reuse it in posts.", href: "/library", cta: "Open library" },
-          { icon: MessageCircle, title: "Social inbox", body: "Reply to demo comments and messages.", href: "/inbox", cta: "Open inbox" },
+          { icon: MessageCircle, title: "Social inbox", body: "Organize conversations in your workspace.", href: "/inbox", cta: "Open inbox" },
           { icon: Sparkles, title: "Reports", body: "Generate, print or export performance snapshots.", href: "/reports", cta: "Build a report" },
         ].map((item) => (
           <Card key={item.title} className="card-hover p-4">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#e9e9f0] bg-[#fafafc] text-[#6a5fe0]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--app-border)] bg-[var(--surface-soft)] text-[var(--accent-text)]">
               <item.icon className="h-4 w-4" />
             </span>
             <p className="mt-2 text-[12.5px] font-semibold">{item.title}</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-[#858797]">{item.body}</p>
-            <Link href={item.href} className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[#635bdb] hover:underline">
+            <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">{item.body}</p>
+            <Link href={item.href} className="mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent-text)] hover:underline">
               {item.cta} <ArrowUpRight className="h-3 w-3" />
             </Link>
           </Card>
@@ -73,15 +73,15 @@ export default function HelpPage() {
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Card>
-          <CardHeader title="Frequently asked questions" subtitle="Answers about demo mode, permissions and data." />
+          <CardHeader title="Frequently asked questions" subtitle="Answers about local mode, permissions and data." />
           <div className="divide-y divide-[#f4f4f8] px-4 pb-2 sm:px-5">
             {FAQS.map((faq) => (
               <details key={faq.question} className="group py-3">
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-[12.5px] font-medium text-[#20212b]">
+                <summary className="flex cursor-pointer list-none items-center gap-2 text-[12.5px] font-medium text-[var(--text-primary)]">
                   <span className="text-[#a99bff] transition group-open:rotate-90">▸</span>
                   {faq.question}
                 </summary>
-                <p className="mt-1.5 pl-5 text-[11.5px] leading-relaxed text-[#6d6f80]">{faq.answer}</p>
+                <p className="mt-1.5 pl-5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">{faq.answer}</p>
               </details>
             ))}
           </div>
@@ -90,20 +90,19 @@ export default function HelpPage() {
         <div className="space-y-4">
           <Card className="p-4">
             <div className="flex items-center gap-2">
-              <LifeBuoy className="h-4 w-4 text-[#635bdb]" />
-              <h2 className="text-[13px] font-semibold">Demo support</h2>
+              <LifeBuoy className="h-4 w-4 text-[var(--accent-text)]" />
+              <h2 className="text-[13px] font-semibold">Support</h2>
             </div>
-            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#858797]">
-              This is a product demonstration workspace. Support requests are not monitored, and no live platform can be
-              contacted from here.
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-[var(--text-muted)]">
+              For assistance with account setup and integrations, use the available documentation. Social messaging requires an active connection.
             </p>
             <div className="mt-3 space-y-1.5 text-[11.5px]">
-              <p className="flex items-center justify-between"><span className="text-[#858797]">Workspace</span><span className="font-medium">Vyro Studio</span></p>
-              <p className="flex items-center justify-between"><span className="text-[#858797]">Environment</span><Badge tone="violet">Demo mode</Badge></p>
-              <p className="flex items-center justify-between"><span className="text-[#858797]">Plan</span><span className="font-medium">Studio</span></p>
+              <p className="flex items-center justify-between"><span className="text-[var(--text-muted)]">Workspace</span><span className="font-medium">Vyro Studio</span></p>
+              <p className="flex items-center justify-between"><span className="text-[var(--text-muted)]">Environment</span><Badge tone="violet">Local workspace</Badge></p>
+              <p className="flex items-center justify-between"><span className="text-[var(--text-muted)]">Plan</span><span className="font-medium">Studio</span></p>
             </div>
-            <a href="mailto:support@vyro.studio" className="btn-secondary btn-sm mt-3 w-full">
-              <Mail className="h-3.5 w-3.5" /> Email the team
+            <a href="/settings" className="btn-secondary btn-sm mt-3 w-full">
+              <Mail className="h-3.5 w-3.5" /> Workspace settings
             </a>
           </Card>
 
@@ -120,8 +119,8 @@ export default function HelpPage() {
                 ["Sidebar collapse", "Chevron in the sidebar header"],
               ].map(([action, shortcut]) => (
                 <li key={action} className="flex items-center justify-between gap-2">
-                  <span className="text-[#858797]">{action}</span>
-                  <span className="rounded border border-[#e9e9f0] bg-[#fafafc] px-1.5 py-0.5 text-[10px] text-[#5f6172]">{shortcut}</span>
+                  <span className="text-[var(--text-muted)]">{action}</span>
+                  <span className="rounded border border-[var(--app-border)] bg-[var(--surface-soft)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">{shortcut}</span>
                 </li>
               ))}
             </ul>

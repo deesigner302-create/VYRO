@@ -4,15 +4,17 @@ import "./globals.css";
 import { ToastProvider } from "@/components/toast";
 
 export const metadata: Metadata = {
-  title: "VYRO — Social media, orchestrated",
+  title: "VYRO — Your social workspace",
   description:
     "VYRO is an all-in-one social media and creator management workspace: plan content, schedule posts, monitor engagement and report on performance.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('vyro-color-theme');document.documentElement.dataset.theme=t==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();` }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -20,7 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen text-[#20212b] antialiased">
+      <body className="min-h-screen text-[var(--text-primary)] antialiased">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

@@ -14,7 +14,7 @@ export default async function NotificationsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">Notifications</h1>
-          <p className="mt-1 text-[13px] text-[#858797]">
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">
             Publishing results, campaign updates, account issues and inbox activity. Preferences are saved to your
             profile.
           </p>

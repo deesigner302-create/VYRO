@@ -37,14 +37,14 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-[#e9e9f0] bg-white p-2.5 shadow-[0_12px_30px_-16px_rgba(32,33,43,0.45)]">
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#858797]">{label}</p>
+    <div className="rounded-xl border border-[var(--app-border)] bg-[var(--surface)] p-2.5 shadow-[0_12px_30px_-16px_rgba(32,33,43,0.45)]">
+      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">{label}</p>
       <div className="space-y-1">
         {payload.map((entry) => (
           <div key={String(entry.dataKey)} className="flex items-center gap-2 text-[12px]">
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: entry.color }} />
-            <span className="capitalize text-[#6d6f80]">{String(entry.dataKey)}</span>
-            <span className="ml-auto font-semibold text-[#20212b]">
+            <span className="capitalize text-[var(--text-secondary)]">{String(entry.dataKey)}</span>
+            <span className="ml-auto font-semibold text-[var(--text-primary)]">
               {modes?.[String(entry.dataKey)] === "percent"
                 ? `${Number(entry.value ?? 0).toFixed(2)}%`
                 : formatNumber(entry.value ?? 0)}
@@ -94,7 +94,7 @@ export function PerformanceChart({
             </button>
           ))}
         </div>
-        <div className="flex rounded-lg border border-[#e9e9f0] p-0.5">
+        <div className="flex rounded-lg border border-[var(--app-border)] p-0.5">
           {(["area", "line"] as const).map((option) => (
             <button
               key={option}
@@ -102,7 +102,7 @@ export function PerformanceChart({
               onClick={() => setMode(option)}
               className={cn(
                 "rounded-md px-2 py-1 text-[11.5px] font-medium capitalize transition",
-                mode === option ? "bg-[#f1efff] text-[#544bbd]" : "text-[#858797] hover:text-[#20212b]",
+                mode === option ? "bg-[var(--accent-soft)] text-[var(--accent-text)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
               )}
             >
               {option}
@@ -251,8 +251,8 @@ export function SplitDonut({
           return (
             <li key={entry.label} className="flex items-center gap-2 text-[12px]">
               <span className="h-2 w-2 rounded-full" style={{ background: colors[index % colors.length] }} />
-              <span className="text-[#5f6172]">{entry.label}</span>
-              <span className="ml-auto font-medium text-[#20212b]">{Math.round((entry.value / total) * 100)}%</span>
+              <span className="text-[var(--text-secondary)]">{entry.label}</span>
+              <span className="ml-auto font-medium text-[var(--text-primary)]">{Math.round((entry.value / total) * 100)}%</span>
             </li>
           );
         })}

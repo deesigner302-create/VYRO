@@ -1,6 +1,10 @@
 import { requireSession } from "@/lib/auth";
 import { getAccounts, getTasks, getTeam } from "@/lib/data";
 import { SettingsWorkspace } from "./settings-workspace";
+import { eq, desc } from "drizzle-orm";
+import { db } from "@/db";
+import { billingSubscriptions } from "@/db/schema";
+import { paddleSettings } from "@/lib/paddle";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +17,20 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
     getAccounts(session.workspace.id),
   ]);
 
+  const [billing] = await db.select().from(billingSubscriptions).where(eq(billingSubscriptions.workspaceId,session.workspace.id)).orderBy(desc(billingSubscriptions.updatedAt)).limit(1);
+  const paddle = paddleSettings();
   return (
     <SettingsWorkspace
       initialTab={params.tab ?? "profile"}
+      billingSnapshot={{
+        plan: billing && ["active", "trialing"].includes(billing.status) ? billing.plan : "Free",
+        status: billing?.status ?? null,
+        periodEnd: billing?.periodEnd?.toISOString() ?? null,
+        sandbox: paddle.environment !== "live",
+        configured: Boolean(paddle.apiKey && (paddle.priceIds.Pro || paddle.priceIds.Agency)),
+        proAvailable: Boolean(paddle.priceIds.Pro),
+        agencyAvailable: Boolean(paddle.priceIds.Agency),
+      }}
       role={session.role}
       user={{
         name: session.user.name,

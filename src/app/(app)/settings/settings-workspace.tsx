@@ -31,9 +31,9 @@ import {
   setTaskStatus,
   signOutEverywhere,
   updateMemberRole,
-  updateWorkspacePlan,
 } from "@/lib/actions";
 import { useToast } from "@/components/toast";
+import { BillingPanel } from "./billing-panel";
 import { Avatar, Badge, Card, CardHeader, PlatformIcon } from "@/components/ui";
 import { cn, formatDate, formatNumber } from "@/lib/utils";
 
@@ -61,6 +61,7 @@ const TABS = [
 
 export function SettingsWorkspace({
   initialTab,
+  billingSnapshot,
   role,
   user,
   workspace,
@@ -69,6 +70,7 @@ export function SettingsWorkspace({
   accounts,
 }: {
   initialTab: string;
+  billingSnapshot: {plan:string;status:string|null;periodEnd:string|null;sandbox:boolean;configured:boolean;proAvailable:boolean;agencyAvailable:boolean};
   role: MemberRole;
   user: { name: string; email: string; jobTitle: string; avatarColor: string; settings: UserSettings };
   workspace: { name: string; plan: string; seats: number; renewalDate: string | null; settings: WorkspaceSettings };
@@ -112,7 +114,7 @@ export function SettingsWorkspace({
     <div className="space-y-4">
       <div>
         <h1 className="text-[22px] font-semibold tracking-[-0.025em] sm:text-[26px]">Settings</h1>
-        <p className="mt-1 text-[13px] text-[#858797]">
+        <p className="mt-1 text-[13px] text-[var(--text-muted)]">
           Profile, workspace, team permissions, notifications and billing. Every change is stored in the database and
           enforced by role on the server.
         </p>
@@ -142,7 +144,7 @@ export function SettingsWorkspace({
                   <Avatar name={profile.name} color={profile.avatarColor} size="lg" />
                   <div>
                     <p className="text-[13px] font-semibold">{profile.name || "Your name"}</p>
-                    <p className="text-[11px] text-[#858797]">{profile.jobTitle}</p>
+                    <p className="text-[11px] text-[var(--text-muted)]">{profile.jobTitle}</p>
                   </div>
                   <Badge tone="violet" className="ml-auto capitalize">{role}</Badge>
                 </div>
@@ -212,11 +214,11 @@ export function SettingsWorkspace({
                   <span className="label">Brand colour</span>
                   <input type="color" className="input !py-1" value={ws.brandColor} disabled={!canAdmin} onChange={(event) => setWs({ ...ws, brandColor: event.target.value })} aria-label="Brand colour" />
                 </div>
-                <label className="sm:col-span-2 flex items-start gap-2 rounded-xl border border-[#e9e9f0] p-3">
-                  <input type="checkbox" className="mt-0.5 h-3.5 w-3.5 rounded border-[#dcdce7]" checked={ws.approvalRequired} disabled={!canAdmin} onChange={(event) => setWs({ ...ws, approvalRequired: event.target.checked })} />
+                <label className="sm:col-span-2 flex items-start gap-2 rounded-xl border border-[var(--app-border)] p-3">
+                  <input type="checkbox" className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--app-border)]" checked={ws.approvalRequired} disabled={!canAdmin} onChange={(event) => setWs({ ...ws, approvalRequired: event.target.checked })} />
                   <span>
                     <span className="block text-[12px] font-medium">Require approval before scheduling</span>
-                    <span className="block text-[10.5px] text-[#858797]">Editors send content to review; admins and owners approve. Enforced on the server.</span>
+                    <span className="block text-[10.5px] text-[var(--text-muted)]">Editors send content to review; admins and owners approve. Enforced on the server.</span>
                   </span>
                 </label>
                 <div className="sm:col-span-2 flex justify-end">
@@ -250,7 +252,7 @@ export function SettingsWorkspace({
                               <Avatar name={member.name} color={member.avatarColor} size="sm" />
                               <div>
                                 <p className="text-[12px] font-medium">{member.name}</p>
-                                <p className="text-[10px] text-[#858797]">{member.email}</p>
+                                <p className="text-[10px] text-[var(--text-muted)]">{member.email}</p>
                               </div>
                             </div>
                           </td>
@@ -280,7 +282,7 @@ export function SettingsWorkspace({
                     </tbody>
                   </table>
                 </div>
-                <div className="border-t border-[#f4f4f8] p-4 sm:p-5">
+                <div className="border-t border-[var(--app-border)] p-4 sm:p-5">
                   <h3 className="text-[12.5px] font-semibold">Invite a teammate</h3>
                   <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_140px_auto]">
                     <input className="input" placeholder="Full name" aria-label="Invitee name" value={invite.name} onChange={(event) => setInvite({ ...invite, name: event.target.value })} />
@@ -299,7 +301,7 @@ export function SettingsWorkspace({
                       <Plus className="h-3.5 w-3.5" /> Invite
                     </button>
                   </div>
-                  <p className="mt-1.5 text-[10.5px] text-[#a2a4b3]">Invited members can sign in with the demo password “vyro-demo”.</p>
+                  <p className="mt-1.5 text-[10.5px] text-[var(--text-faint)]">Invited members should set a unique password before accessing the workspace.</p>
                 </div>
               </Card>
 
@@ -308,9 +310,9 @@ export function SettingsWorkspace({
                   <CardHeader title="Roles & permissions" subtitle="Enforced in every server action." />
                   <ul className="space-y-2 p-4 sm:p-5">
                     {ROLES.map((option) => (
-                      <li key={option.value} className="rounded-lg border border-[#e9e9f0] p-2.5">
+                      <li key={option.value} className="rounded-lg border border-[var(--app-border)] p-2.5">
                         <p className="text-[11.5px] font-semibold">{option.label}</p>
-                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#858797]">{option.description}</p>
+                        <p className="mt-0.5 text-[10.5px] leading-relaxed text-[var(--text-muted)]">{option.description}</p>
                       </li>
                     ))}
                   </ul>
@@ -333,20 +335,20 @@ export function SettingsWorkspace({
                     </div>
                     <ul className="space-y-1.5">
                       {tasks.map((item) => (
-                        <li key={item.id} className="flex items-center gap-2 rounded-lg border border-[#e9e9f0] p-2">
+                        <li key={item.id} className="flex items-center gap-2 rounded-lg border border-[var(--app-border)] p-2">
                           <button
                             type="button"
                             onClick={() => run(() => setTaskStatus(item.id, item.status === "done" ? "todo" : "done"))}
-                            className={cn("flex h-4 w-4 items-center justify-center rounded border", item.status === "done" ? "border-emerald-500 bg-emerald-500 text-white" : "border-[#dcdce7]")}
+                            className={cn("flex h-4 w-4 items-center justify-center rounded border", item.status === "done" ? "border-emerald-500 bg-emerald-500 text-white" : "border-[var(--app-border)]")}
                             aria-label={item.status === "done" ? "Mark task as to do" : "Mark task done"}
                           >
                             {item.status === "done" && <Check className="h-3 w-3" />}
                           </button>
-                          <span className={cn("min-w-0 flex-1 truncate text-[11px]", item.status === "done" && "text-[#a2a4b3] line-through")}>{item.title}</span>
-                          <span className="text-[10px] text-[#a2a4b3]">{item.dueDate ? formatDate(item.dueDate, { month: "short", day: "numeric" }) : "No due date"}</span>
+                          <span className={cn("min-w-0 flex-1 truncate text-[11px]", item.status === "done" && "text-[var(--text-faint)] line-through")}>{item.title}</span>
+                          <span className="text-[10px] text-[var(--text-faint)]">{item.dueDate ? formatDate(item.dueDate, { month: "short", day: "numeric" }) : "No due date"}</span>
                         </li>
                       ))}
-                      {tasks.length === 0 && <li className="text-[11px] text-[#858797]">No tasks assigned yet.</li>}
+                      {tasks.length === 0 && <li className="text-[11px] text-[var(--text-muted)]">No tasks assigned yet.</li>}
                     </ul>
                   </div>
                 </Card>
@@ -368,13 +370,13 @@ export function SettingsWorkspace({
                   <label key={item.key} className="flex items-start gap-2.5 py-2.5">
                     <input
                       type="checkbox"
-                      className="mt-0.5 h-3.5 w-3.5 rounded border-[#dcdce7]"
+                      className="mt-0.5 h-3.5 w-3.5 rounded border-[var(--app-border)]"
                       checked={Boolean(prefs[item.key as keyof UserSettings])}
                       onChange={(event) => setPrefs({ ...prefs, [item.key]: event.target.checked })}
                     />
                     <span>
                       <span className="block text-[12px] font-medium">{item.label}</span>
-                      <span className="block text-[10.5px] text-[#858797]">{item.hint}</span>
+                      <span className="block text-[10.5px] text-[var(--text-muted)]">{item.hint}</span>
                     </span>
                   </label>
                 ))}
@@ -389,16 +391,16 @@ export function SettingsWorkspace({
 
           {tab === "accounts" && (
             <Card>
-              <CardHeader title="Connected accounts" subtitle="Demo connections in this workspace." action={<Link href="/integrations" className="btn-secondary btn-sm">Open integrations</Link>} />
+              <CardHeader title="Connected accounts" subtitle="Manage your authorized social profiles." action={<Link href="/integrations" className="btn-secondary btn-sm">Open integrations</Link>} />
               <ul className="divide-y divide-[#f4f4f8] p-2 sm:p-3">
                 {accounts.map((account) => (
                   <li key={account.id} className="flex items-center gap-2.5 px-2 py-2.5">
                     <PlatformIcon platform={account.platform} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="text-[12px] font-medium">{PLATFORM_META[account.platform].name}</p>
-                      <p className="text-[10.5px] text-[#858797]">{account.handle}</p>
+                      <p className="text-[10.5px] text-[var(--text-muted)]">{account.handle}</p>
                     </div>
-                    <span className={cn("badge", account.status === "disconnected" ? "border-rose-200 bg-rose-50 text-rose-700" : "border-[#e0daff] bg-[#f4f2ff] text-[#6a5fe0]")}>
+                    <span className={cn("badge", account.status === "disconnected" ? "border-rose-200 bg-rose-50 text-rose-700" : "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]")}>
                       {account.status}
                     </span>
                   </li>
@@ -407,54 +409,7 @@ export function SettingsWorkspace({
             </Card>
           )}
 
-          {tab === "billing" && (
-            <div className="grid gap-3 lg:grid-cols-2">
-              <Card>
-                <CardHeader title="Subscription" subtitle="Demo billing — no payment method is stored." />
-                <div className="space-y-3 p-4 sm:p-5">
-                  <div className="rounded-xl border border-[#e0daff] bg-[#f7f5ff] p-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#6a5fe0]">{workspace.plan} plan</p>
-                    <p className="mt-1 text-[22px] font-semibold">${workspace.plan === "Growth" ? 149 : workspace.plan === "Studio" ? 79 : 39}<span className="text-[12px] font-normal text-[#858797]"> /month</span></p>
-                    <p className="text-[11px] text-[#858797]">Renews {formatDate(workspace.renewalDate)} · {formatNumber(workspace.seats)} seats</p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["Starter", "Studio", "Growth"].map((plan) => (
-                      <button
-                        key={plan}
-                        type="button"
-                        className={cn("chip", workspace.plan === plan && "chip-active")}
-                        disabled={!isOwner || pending}
-                        onClick={() => run(() => updateWorkspacePlan(plan))}
-                      >
-                        {plan}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-[10.5px] leading-relaxed text-[#a2a4b3]">
-                    Changing plans updates the workspace record. Payment processing is intentionally disabled in this
-                    demonstration environment. Only owners can change plans.
-                  </p>
-                </div>
-              </Card>
-              <Card>
-                <CardHeader title="Invoice history" subtitle="Sample invoices for this demo workspace." />
-                <ul className="divide-y divide-[#f4f4f8] p-2 sm:p-3">
-                  {[0, 1, 2].map((index) => (
-                    <li key={index} className="flex items-center justify-between px-2 py-2.5 text-[11.5px]">
-                      <div>
-                        <p className="font-medium">INV-{20260 + index}-04{index}</p>
-                        <p className="text-[10px] text-[#858797]">{formatDate(new Date(Date.now() - (index + 1) * 30 * 86400000))}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-medium">${workspace.plan === "Growth" ? 149 : workspace.plan === "Studio" ? 79 : 39}.00</p>
-                        <Badge tone="success">Demo paid</Badge>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </div>
-          )}
+          {tab === "billing" && <BillingPanel snapshot={billingSnapshot} isOwner={isOwner} />}
 
           {tab === "security" && (
             <div className="grid gap-3 lg:grid-cols-2">
@@ -479,15 +434,15 @@ export function SettingsWorkspace({
                   >
                     Update password
                   </button>
-                  <p className="text-[10.5px] text-[#a2a4b3]">Demo password: vyro-demo. Changing it persists for this workspace login.</p>
+                  <p className="text-[10.5px] text-[var(--text-faint)]">Keep your password private and update it regularly.</p>
                 </div>
               </Card>
               <Card>
-                <CardHeader title="Sessions" subtitle="This demo uses a signed server-side session cookie." />
+                <CardHeader title="Sessions" subtitle="Sessions use secure server-side cookies." />
                 <div className="space-y-3 p-4 sm:p-5">
-                  <div className="rounded-xl border border-[#e9e9f0] p-3 text-[11.5px]">
+                  <div className="rounded-xl border border-[var(--app-border)] p-3 text-[11.5px]">
                     <p className="font-medium">Current session</p>
-                    <p className="mt-0.5 text-[#858797]">{user.email} · {role} access · expires in 14 days</p>
+                    <p className="mt-0.5 text-[var(--text-muted)]">{user.email} · {role} access · expires in 14 days</p>
                   </div>
                   <button
                     type="button"
@@ -503,7 +458,7 @@ export function SettingsWorkspace({
                   >
                     <LogOut className="h-3.5 w-3.5" /> Sign out everywhere
                   </button>
-                  <p className="text-[10.5px] leading-relaxed text-[#a2a4b3]">
+                  <p className="text-[10.5px] leading-relaxed text-[var(--text-faint)]">
                     Revoking sessions signs you out on every device, including this one. You will be redirected to the
                     sign-in page.
                   </p>
@@ -524,9 +479,9 @@ export function SettingsWorkspace({
                         key={option}
                         type="button"
                         onClick={() => setAppearance({ ...appearance, theme: option })}
-                        className={cn("rounded-xl border p-2.5 text-left", appearance.theme === option ? "border-[#d9d1ff] bg-[#faf9ff]" : "border-[#e9e9f0]")}
+                        className={cn("rounded-xl border p-2.5 text-left", appearance.theme === option ? "border-[var(--accent-border)] bg-[var(--accent-soft)]" : "border-[var(--app-border)]")}
                       >
-                        <span className={cn("mb-1.5 block h-10 w-24 rounded-md border", option === "light" ? "border-[#e9e9f0] bg-white" : "border-[#2b2b3a] bg-[#20212b]")} />
+                        <span className={cn("mb-1.5 block h-10 w-24 rounded-md border", option === "light" ? "border-[var(--app-border)] bg-[var(--surface)]" : "border-[#2b2b3a] bg-[#20212b]")} />
                         <span className="text-[11.5px] font-medium capitalize">{option}</span>
                       </button>
                     ))}

@@ -120,6 +120,46 @@ export default async function OverviewPage({
     },
   ];
 
+  // Do not display seeded example metrics as real social analytics.
+  if (!accounts.some((account) => !account.isDemo && account.status === "connected")) {
+    return (
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--accent-text)]">{session.workspace.name}</p>
+            <h1 className="mt-1 text-[27px] font-bold tracking-tight text-[var(--text-primary)] sm:text-[32px]">{greeting}, {firstName}.</h1>
+            <p className="mt-1 text-[13px] text-[var(--text-muted)]">Your workspace is ready for the next big idea.</p>
+          </div>
+          <Link href="/studio" className="btn-primary"><Plus className="h-4 w-4" /> Create content</Link>
+        </div>
+        <div className="relative overflow-hidden rounded-[28px] border border-[var(--accent-border)] bg-[var(--surface)] px-6 py-11 sm:px-10 sm:py-14">
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full bg-violet-500/10 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute right-12 bottom-0 h-48 w-64 rounded-full bg-fuchsia-500/10 blur-3xl" />
+          <div className="relative max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-text)]"><Sparkles className="h-3.5 w-3.5" /> Your VYRO workspace</span>
+            <h2 className="mt-6 text-[28px] font-bold leading-tight tracking-[-.045em] text-[var(--text-primary)] sm:text-[44px]">Everything starts with <span className="vyro-gradient-text">one great connection.</span></h2>
+            <p className="mt-4 max-w-xl text-[14px] leading-7 text-[var(--text-secondary)]">Connect a supported social account to bring profile information into VYRO. In the meantime, create posts, build campaigns and organize your calendar.</p>
+            <div className="mt-7 flex flex-wrap gap-3"><Link href="/integrations" className="btn-primary"><Link2 className="h-4 w-4" /> Connect an account <ArrowRight className="h-4 w-4" /></Link><Link href="/planner" className="btn-secondary"><CalendarDays className="h-4 w-4" /> Open calendar</Link></div>
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { icon: FileText, title: "Content studio", body: "Draft posts and store ideas in your own workspace.", href: "/studio", cta: "Create a draft" },
+            { icon: CalendarDays, title: "Content planner", body: "Build a clear calendar for your upcoming content.", href: "/planner", cta: "View calendar" },
+            { icon: Megaphone, title: "Campaigns", body: "Keep your campaigns and team workflow organized.", href: "/campaigns", cta: "Explore campaigns" },
+          ].map(({ icon: Icon, title, body, href, cta }) => (
+            <Link href={href} key={title} className="card card-hover group p-5">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent-text)]"><Icon className="h-5 w-5" /></span>
+              <h3 className="mt-5 text-[15px] font-semibold text-[var(--text-primary)]">{title}</h3>
+              <p className="mt-1.5 min-h-12 text-[12.5px] leading-5 text-[var(--text-muted)]">{body}</p>
+              <span className="mt-5 inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--accent-text)]">{cta} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -128,14 +168,14 @@ export default async function OverviewPage({
             <Badge tone="violet">
               <Sparkles className="h-3 w-3" /> {session.workspace.name}
             </Badge>
-            <DemoBadge label="Sample workspace" />
+            <DemoBadge label="Workspace" />
           </div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-[#20212b] sm:text-[28px]">
+          <h1 className="text-[24px] font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-[28px]">
             {greeting}, {firstName}!
           </h1>
-          <p className="mt-1 text-[13.5px] text-[#858797]">
+          <p className="mt-1 text-[13.5px] text-[var(--text-muted)]">
             Here&apos;s how your social presence is performing.{" "}
-            <span className="text-[#5f6172]">
+            <span className="text-[var(--text-secondary)]">
               {range.label} · {toISODate(range.from)} → {toISODate(range.to)}
             </span>
           </p>
@@ -153,11 +193,10 @@ export default async function OverviewPage({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#e0daff] bg-[#f7f5ff] px-3.5 py-2.5 text-[12px] text-[#544bbd]">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--accent-border)] bg-[var(--accent-soft)] px-3.5 py-2.5 text-[12px] text-[var(--accent-text)]">
         <Info className="h-3.5 w-3.5 shrink-0" />
         <span>
-          Demo workspace: all metrics, accounts, conversations and publishing actions are sample data. No live social
-          platform is connected.
+          Live social analytics and external publishing depend on connected platform APIs.
         </span>
         <Link href="/integrations" className="ml-auto shrink-0 font-semibold underline-offset-2 hover:underline">
           Manage integrations
@@ -184,10 +223,10 @@ export default async function OverviewPage({
             <Card key={kpi.label} className="card-hover overflow-hidden p-4 sm:p-5">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[12px] font-medium text-[#858797]">{kpi.label}</p>
-                  <p className="mt-1.5 text-[25px] font-semibold tracking-[-0.03em] text-[#20212b]">{kpi.value}</p>
+                  <p className="text-[12px] font-medium text-[var(--text-muted)]">{kpi.label}</p>
+                  <p className="mt-1.5 text-[25px] font-semibold tracking-[-0.03em] text-[var(--text-primary)]">{kpi.value}</p>
                 </div>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#e9e9f0] bg-[#fafafc] text-[#858797]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--app-border)] bg-[var(--surface-soft)] text-[var(--text-muted)]">
                   <kpi.icon className="h-4 w-4" />
                 </span>
               </div>
@@ -202,9 +241,9 @@ export default async function OverviewPage({
                   {Math.abs(kpi.delta).toFixed(kpi.label === "Engagement rate" ? 2 : 1)}
                   {kpi.label === "Engagement rate" ? " pts" : "%"}
                 </span>
-                <span className="text-[10.5px] text-[#a2a4b3]">{kpi.deltaLabel}</span>
+                <span className="text-[10.5px] text-[var(--text-faint)]">{kpi.deltaLabel}</span>
               </div>
-              <p className="mt-0.5 text-[11px] text-[#a2a4b3]">{kpi.exact}</p>
+              <p className="mt-0.5 text-[11px] text-[var(--text-faint)]">{kpi.exact}</p>
               <div className="mt-2.5">
                 <Sparkline data={kpi.series} dataKey="value" color={kpi.color} height={40} />
               </div>
@@ -217,12 +256,12 @@ export default async function OverviewPage({
         <div className="mb-1 flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="text-[14.5px] font-semibold">Performance analytics</h2>
-            <p className="mt-0.5 text-[12px] text-[#858797]">
-              Daily reach, engagement and follower growth across all demo accounts · {range.label}
+            <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
+              Daily reach, engagement and follower growth across your accounts · {range.label}
             </p>
           </div>
           <div className="flex items-center gap-1.5">
-            <DemoBadge label="Sample data" />
+            <DemoBadge label="Workspace data" />
             <Link href={`/analytics?range=${range.key}`} className="btn-ghost btn-sm">
               Deep dive <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -249,10 +288,10 @@ export default async function OverviewPage({
           <CardHeader
             title={
               <span className="flex items-center gap-2">
-                Connected social accounts <DemoBadge label="Demo connections" />
+                Connected social accounts <DemoBadge label="Not connected" />
               </span>
             }
-            subtitle="Sample account cards — reconnect in demo mode, or review integration requirements."
+            subtitle="Authorize your accounts to view current profile information."
             action={
               <Link href="/accounts" className="btn-secondary btn-sm">
                 Manage
@@ -261,12 +300,12 @@ export default async function OverviewPage({
           />
           <div className="grid gap-2 p-4 sm:grid-cols-2 sm:p-5">
             {accounts.map((account) => (
-              <div key={account.id} className="rounded-xl border border-[#e9e9f0] p-3 transition hover:border-[#d9d6ea]">
+              <div key={account.id} className="rounded-xl border border-[var(--app-border)] p-3 transition hover:border-[var(--app-border)]">
                 <div className="flex items-start gap-2.5">
                   <PlatformIcon platform={account.platform} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <p className="truncate text-[12.5px] font-semibold text-[#20212b]">{account.displayName}</p>
+                      <p className="truncate text-[12.5px] font-semibold text-[var(--text-primary)]">{account.displayName}</p>
                       <span
                         className={cn(
                           "h-1.5 w-1.5 shrink-0 rounded-full",
@@ -275,15 +314,15 @@ export default async function OverviewPage({
                         title={account.status}
                       />
                     </div>
-                    <p className="truncate text-[11px] text-[#858797]">{account.handle}</p>
+                    <p className="truncate text-[11px] text-[var(--text-muted)]">{account.handle}</p>
                   </div>
                 </div>
                 <div className="mt-2.5 flex items-center gap-3 text-[11px]">
-                  <span className="text-[#858797]">
-                    <strong className="font-semibold text-[#20212b]">{formatCompact(account.followers)}</strong> followers
+                  <span className="text-[var(--text-muted)]">
+                    <strong className="font-semibold text-[var(--text-primary)]">{formatCompact(account.followers)}</strong> followers
                   </span>
-                  <span className="text-[#858797]">
-                    <strong className="font-semibold text-[#20212b]">{Number(account.engagementRate).toFixed(1)}%</strong> eng.
+                  <span className="text-[var(--text-muted)]">
+                    <strong className="font-semibold text-[var(--text-primary)]">{Number(account.engagementRate).toFixed(1)}%</strong> eng.
                   </span>
                 </div>
                 <div className="mt-2 flex items-center justify-between">
@@ -291,15 +330,15 @@ export default async function OverviewPage({
                     className={cn(
                       "badge",
                       account.status === "demo"
-                        ? "border-[#e0daff] bg-[#f4f2ff] text-[#6a5fe0]"
+                        ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
                         : account.status === "connected"
                           ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                           : "border-rose-200 bg-rose-50 text-rose-700",
                     )}
                   >
-                    {account.status === "demo" ? "Demo connection" : account.status === "connected" ? "Connected" : "Needs attention"}
+                    {account.status === "demo" ? "Not connected" : account.status === "connected" ? "Connected" : "Needs attention"}
                   </span>
-                  <Link href="/accounts" className="text-[11px] font-medium text-[#635bdb] hover:underline">
+                  <Link href="/accounts" className="text-[11px] font-medium text-[var(--accent-text)] hover:underline">
                     Manage
                   </Link>
                 </div>
@@ -337,25 +376,25 @@ export default async function OverviewPage({
                 <Link
                   key={post.id}
                   href={`/studio?post=${post.id}`}
-                  className="flex items-start gap-3 rounded-xl px-2 py-2.5 transition hover:bg-[#fafafc]"
+                  className="flex items-start gap-3 rounded-xl px-2 py-2.5 transition hover:bg-[var(--surface-hover)]"
                 >
-                  <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-[#e9e9f0] bg-[#f4f3f9]">
+                  <span className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-[var(--app-border)] bg-[var(--surface-hover)]">
                     {src ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={post.mediaThumb ?? src} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center text-[#a2a4b3]">
+                      <span className="flex h-full w-full items-center justify-center text-[var(--text-faint)]">
                         <CalendarDays className="h-4 w-4" />
                       </span>
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-medium text-[#20212b]">{post.title}</span>
+                    <span className="block truncate text-[12.5px] font-medium text-[var(--text-primary)]">{post.title}</span>
                     <span className="mt-1 flex items-center gap-1.5">
                       {post.platforms.slice(0, 3).map((platform) => (
                         <PlatformIcon key={platform} platform={platform} size="xs" />
                       ))}
-                      <span className="text-[10.5px] text-[#858797]">{formatDateTime(post.scheduledAt)}</span>
+                      <span className="text-[10.5px] text-[var(--text-muted)]">{formatDateTime(post.scheduledAt)}</span>
                     </span>
                     <span className="mt-1 block">
                       <StatusBadge status={post.status} />
@@ -365,7 +404,7 @@ export default async function OverviewPage({
               );
             })}
           </div>
-          <div className="border-t border-[#f4f4f8] p-3">
+          <div className="border-t border-[var(--app-border)] p-3">
             <Link href="/queue" className="btn-secondary btn-sm w-full">
               Open publishing queue <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -381,16 +420,16 @@ export default async function OverviewPage({
               const Icon = ACTIVITY_ICONS[item.type] ?? ActivityIcon;
               return (
                 <li key={item.id} className="flex items-start gap-3 px-2 py-2.5">
-                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#e9e9f0] bg-[#fafafc] text-[#6a5fe0]">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--app-border)] bg-[var(--surface-soft)] text-[var(--accent-text)]">
                     <Icon className="h-3.5 w-3.5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12.5px] font-medium text-[#20212b]">{item.title}</p>
-                    <p className="truncate text-[11.5px] text-[#858797]">{item.description}</p>
+                    <p className="text-[12.5px] font-medium text-[var(--text-primary)]">{item.title}</p>
+                    <p className="truncate text-[11.5px] text-[var(--text-muted)]">{item.description}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-[10.5px] text-[#a2a4b3]">{relativeTime(item.createdAt)}</p>
-                    <p className="text-[10.5px] text-[#a2a4b3]">{item.actorName}</p>
+                    <p className="text-[10.5px] text-[var(--text-faint)]">{relativeTime(item.createdAt)}</p>
+                    <p className="text-[10.5px] text-[var(--text-faint)]">{item.actorName}</p>
                   </div>
                 </li>
               );
@@ -402,23 +441,23 @@ export default async function OverviewPage({
           <Card className="p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-[14px] font-semibold">Active campaigns</h2>
-              <Link href="/campaigns" className="text-[11.5px] font-medium text-[#635bdb] hover:underline">
+              <Link href="/campaigns" className="text-[11.5px] font-medium text-[var(--accent-text)] hover:underline">
                 View all
               </Link>
             </div>
             <div className="mt-3 space-y-2.5">
-              {activeCampaigns.length === 0 && <p className="text-[12px] text-[#858797]">No active campaigns.</p>}
+              {activeCampaigns.length === 0 && <p className="text-[12px] text-[var(--text-muted)]">No active campaigns.</p>}
               {activeCampaigns.map((campaign) => {
                 const budget = Number(campaign.budget) || 1;
                 const spend = Number(campaign.spend);
                 return (
-                  <Link key={campaign.id} href={`/campaigns?campaign=${campaign.id}`} className="block rounded-xl border border-[#e9e9f0] p-2.5 transition hover:border-[#d9d6ea]">
+                  <Link key={campaign.id} href={`/campaigns?campaign=${campaign.id}`} className="block rounded-xl border border-[var(--app-border)] p-2.5 transition hover:border-[var(--app-border)]">
                     <div className="flex items-center gap-2">
                       <span className="h-2 w-2 rounded-full" style={{ background: campaign.color }} />
-                      <p className="min-w-0 flex-1 truncate text-[12px] font-medium text-[#20212b]">{campaign.title}</p>
-                      <span className="text-[10.5px] text-[#858797]">{Math.round((spend / budget) * 100)}%</span>
+                      <p className="min-w-0 flex-1 truncate text-[12px] font-medium text-[var(--text-primary)]">{campaign.title}</p>
+                      <span className="text-[10.5px] text-[var(--text-muted)]">{Math.round((spend / budget) * 100)}%</span>
                     </div>
-                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#f0f0f6]">
+                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--surface-hover)]">
                       <div className="h-full rounded-full" style={{ width: `${Math.min(100, (spend / budget) * 100)}%`, background: campaign.color }} />
                     </div>
                   </Link>
@@ -429,7 +468,7 @@ export default async function OverviewPage({
 
           <Card className="p-4 sm:p-5">
             <h2 className="text-[14px] font-semibold">Workspace team</h2>
-            <p className="mt-0.5 text-[11.5px] text-[#858797]">Roles are enforced on every server action.</p>
+            <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">Roles are enforced on every server action.</p>
             <div className="mt-3 flex items-center gap-2">
               <div className="flex -space-x-2">
                 {[
@@ -443,7 +482,7 @@ export default async function OverviewPage({
                   </span>
                 ))}
               </div>
-              <span className="ml-auto flex items-center gap-1 text-[11px] text-[#858797]">
+              <span className="ml-auto flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
                 <Clock className="h-3 w-3" /> <RefreshCw className="h-3 w-3" /> Synced 9m ago
               </span>
             </div>
